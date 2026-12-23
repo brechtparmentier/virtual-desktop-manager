@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.superpowers/
+*.pyc
+build/
+dist/
+# door packaging/VirtueleDesktops.spec gegenereerd
+build_info.py
+# signaalbestanden van een notify-hook die zijn pad niet uitklapt
+*claude-notify-signals*

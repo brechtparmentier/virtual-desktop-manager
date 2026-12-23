@@ -1,0 +1,49 @@
+# Draait de testsuite bij elke PR en elke push naar main.
+#
+# Alleen Windows: activity_capture laadt winreg en user32 al bij het importeren,
+# dus op Linux of macOS valt er niets te verzamelen. De tests raken de echte
+# VirtualDesktop-module, het register en PowerShell niet; die ontbreken op de
+# runner ook.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  # Alleen bij PR's: elke commit op main hoort een afgeronde testrun te hebben.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pytest:
+    runs-on: windows-latest
+    # Een QThread die blijft hangen mag geen zes uur runnertijd opeten.
+    timeout-minutes: 10
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # Gelijk aan de lokale .venv en de PyInstaller-build.
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Afhankelijkheden installeren
+        run: python -m pip install -r requirements.txt
+
+      - name: Controle op persoonlijke gegevens
+        run: python tools/controleer_prive.py
+
+      - name: Tests
+        # Geen herhalingen bij falen: een flaky test moet hier zichtbaar worden.
+        run: python -m pytest -q -p no:cacheprovider --durations=5
