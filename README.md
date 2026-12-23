@@ -38,8 +38,21 @@ en hoe je het wist.
 
 ## Installeren
 
-Je hebt Windows en [Python 3.14](https://www.python.org/downloads/) nodig. De app
-is getest op Windows 11. Een kant-en-klare installer is er nog niet.
+### Wat je nodig hebt
+
+| Wat | Waarom |
+| --- | --- |
+| **Windows 11** | Hierop is de app getest. Op Windows 10 (versie 2004 of nieuwer) werkt ze mogelijk ook, maar dat is niet getest. Op een Mac of Linux werkt ze niet. |
+| **[Python 3.14](https://www.python.org/downloads/)** | De app is in Python geschreven, en Windows heeft dat niet standaard. Alle tests draaien op 3.14; oudere versies zijn niet getest. |
+| **De module VirtualDesktop** | Hiermee stuurt de app de desktops van Windows aan. Je installeert ze in stap 4. Na een grote Windows-update kan er een nieuwe versie van de module nodig zijn. |
+
+Je hebt geen beheerdersrechten nodig voor de app en de module.
+
+**Er is nog geen kant-en-klare installer.** Daarom zet je de app nu zelf klaar met
+de stappen hieronder. Een installer om te downloaden is gepland; dan heb je geen
+Python meer nodig. Je kan er ook [zelf een bouwen](docs/installer-bouwen.md).
+
+### Stap voor stap
 
 1. Klik bovenaan deze pagina op **Code** en dan op **Download ZIP**.
 2. Klik in de Verkenner met rechts op het ZIP-bestand en kies **Alles

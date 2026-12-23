@@ -39,8 +39,21 @@ app and delete that folder to erase everything, including your parked desktops.
 
 ## Install
 
-You need Windows and [Python 3.14](https://www.python.org/downloads/). The app is
-tested on Windows 11. There is no ready-made installer yet.
+### What you need
+
+| What | Why |
+| --- | --- |
+| **Windows 11** | This is what the app is tested on. Windows 10 (version 2004 or later) may work, but is untested. It does not run on macOS or Linux. |
+| **[Python 3.14](https://www.python.org/downloads/)** | The app is written in Python, which Windows does not include. All tests run on 3.14; older versions are untested. |
+| **The VirtualDesktop module** | The app uses it to control Windows' desktops. You install it in step 3. A major Windows update may require a newer version of the module. |
+
+The app and the module do not need administrator rights.
+
+**There is no ready-made installer yet**, so for now you set the app up yourself
+with the steps below. A downloadable installer is planned; you will not need Python
+then.
+
+### Step by step
 
 1. Click **Code**, then **Download ZIP**, and extract the file.
 2. Open the extracted folder, right-click an empty spot and choose **Open in
