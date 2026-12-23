@@ -4,7 +4,7 @@ De GUI-tests bouwen een echt DesktopWindow, en dat schrijft elke logregel naar
 %APPDATA%\\VirtualDesktopManager\\app.log. Zonder deze afscherming vulde een
 testrun het logbestand van de gebruiker met honderden regels, inclusief
 verzonnen fouten als "FOUT: iets ging mis". Dat is precies het bestand dat de
-README je laat doorsturen wanneer er iets misgaat, en app_log gooit het boven
+handleiding je laat nakijken wanneer er iets misgaat, en app_log gooit het boven
 512 KB weg — testruis duwt er dus echte sporen uit.
 
 Sinds er ook tijdregistratie in zit weegt het zwaarder: onder diezelfde map

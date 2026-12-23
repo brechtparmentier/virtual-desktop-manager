@@ -5,9 +5,9 @@ Fijn dat je wil helpen. Nederlands en Engels zijn allebei goed.
 
 ## Een fout melden of iets voorstellen
 
-Open een issue. Vermeld bij een fout je Windows-versie, wat je deed en wat er
-gebeurde. Kijk een stuk uit `app.log` eerst na voor je het plakt: er staan
-titels van je vensters in.
+Open een issue en vul het formulier in. Kijk een stuk uit `app.log` eerst na voor
+je het plakt: er staan titels van je vensters in. Een veiligheidsprobleem meld je
+privé, zie [SECURITY.md](SECURITY.md).
 
 ## Code voorstellen
 
@@ -21,7 +21,11 @@ titels van je vensters in.
    .venv\Scripts\python tools\controleer_prive.py
    ```
 
-3. Open een pull request die één ding doet. Leg uit waarom het nodig is.
+3. Verandert er iets aan een venster dat in de README staat, maak de beelden dan
+   opnieuw met `.venv\Scripts\python tools\maak_schermafbeeldingen.py`. Ze
+   bevatten alleen verzonnen gegevens.
+4. Zet een zin bij in [CHANGELOG.md](CHANGELOG.md) als een gebruiker het merkt.
+5. Open een pull request die één ding doet. Leg uit waarom het nodig is.
 
 Is het een grote wijziging, open dan eerst een issue. Dan steek je er geen werk
 in dat misschien niet past.
@@ -46,3 +50,4 @@ het auteursrecht op je eigen code.
 
 Dit is een project voor in de vrije tijd. Er is geen helpdesk, een antwoord kan
 even duren en niet elk voorstel wordt opgenomen.
+Iedereen houdt zich aan de [gedragscode](CODE_OF_CONDUCT.md).
