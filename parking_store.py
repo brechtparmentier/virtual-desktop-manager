@@ -25,6 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 from activity_store import CONFIG_DIR_NAME
+from texts import t
 
 PARKED_DIR_NAME = "geparkeerd"
 FORMAT_VERSION = 1
@@ -210,7 +211,7 @@ def save_parked(parked: ParkedDesktop, base: Path | None = None) -> Path:
 def update_parked(parked: ParkedDesktop) -> Path:
     """Schrijf een gewijzigde parkeerbeurt terug naar zijn eigen bestand."""
     if parked.path is None:
-        raise ValueError("Deze parkeerbeurt heeft nog geen bestand.")
+        raise ValueError(t("park.no_file"))
     _write_atomic(parked.path, to_dict(parked))
     return parked.path
 

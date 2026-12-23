@@ -30,6 +30,19 @@ privé, zie [SECURITY.md](SECURITY.md).
 Is het een grote wijziging, open dan eerst een issue. Dan steek je er geen werk
 in dat misschien niet past.
 
+## Teksten aanpassen of vertalen
+
+Alle schermteksten staan in `languages/nl.json`: links een vaste sleutel, rechts de
+tekst. Pas alleen de tekst rechts aan. Woorden tussen accolades, zoals `{name}`,
+vult de app zelf in en moeten blijven staan.
+
+De app kent nu alleen Nederlands, en er is nog geen taalkeuze. Wil je een taal
+toevoegen, open dan eerst een issue. Een vertaling is een tweede bestand met
+dezelfde sleutels, bijvoorbeeld `languages/en.json`. De tests melden wat ontbreekt.
+
+*All interface texts live in `languages/nl.json`. The app is Dutch only for now and
+has no language setting yet. Want to add a language? Please open an issue first.*
+
 ## Twee vaste regels van de app
 
 - Er gaat nooit een venster dicht zonder klik van de gebruiker.

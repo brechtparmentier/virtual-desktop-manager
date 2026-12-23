@@ -75,7 +75,8 @@ analysis = Analysis(
     [os.path.join(ROOT, "virtual_desktops_gui.pyw")],
     pathex=[ROOT],
     binaries=[],
-    datas=[],
+    # texts.py zoekt de taalbestanden naast zichzelf, in languages/.
+    datas=[(os.path.join(ROOT, "languages", "*.json"), "languages")],
     # build_info wordt alleen dynamisch geïmporteerd; activity_capture pas
     # binnen windows_reader(), en zonder die module meet de installatie niets.
     hiddenimports=["build_info", "activity_capture"],

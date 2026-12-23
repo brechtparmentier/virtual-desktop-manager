@@ -3,6 +3,11 @@
 De nieuwste versie staat bovenaan. Het laatste cijfer gaat omhoog bij een
 herstelling, het middelste bij iets nieuws.
 
+## 1.4.0 (23 december 2026)
+
+- Alle schermteksten staan in één bestand, `languages/nl.json`. Op het scherm
+  verandert er niets, maar de app is nu klaar om vertaald te worden.
+
 ## 1.3.0 (23 december 2026)
 
 Eerste versie in deze repo.

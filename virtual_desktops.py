@@ -18,7 +18,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Protocol, Sequence
 
-APP_VERSION = "1.3.0"
+from texts import t
+
+APP_VERSION = "1.4.0"
 DEFAULT_DESKTOP_NAMES = ["Allerlei", "SharePoint", "Classroom", "Mail"]
 CONFIG_DIR_NAME = "VirtualDesktopManager"
 def build_sha() -> str:
@@ -62,10 +64,7 @@ def version_tuple(text: str | None = None) -> tuple[int, int, int, int]:
 
 POWERSHELL_EXECUTABLES = ("powershell.exe", "pwsh.exe")
 MODULE_MISSING_MARKER = "VDM_MODULE_MISSING"
-MODULE_MISSING_MESSAGE = (
-    "De PowerShell-module VirtualDesktop is niet geïnstalleerd. "
-    "Installeer ze met: Install-Module VirtualDesktop -Scope CurrentUser"
-)
+MODULE_MISSING_MESSAGE = t("powershell.module_missing")
 PRELUDE = """\
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -221,11 +220,11 @@ class PowerShellRunner:
             )
         except FileNotFoundError as error:
             raise _EditionUnavailable(
-                f"{executable} niet gevonden. Installeer Windows PowerShell."
+                t("powershell.not_found", executable=executable)
             ) from error
         except subprocess.TimeoutExpired as error:
             raise VirtualDesktopError(
-                "PowerShell reageerde niet op tijd."
+                t("powershell.timeout")
             ) from error
         stdout = _decode_console(completed.stdout)
         stderr = _decode_console(completed.stderr)
@@ -234,7 +233,7 @@ class PowerShellRunner:
             detail = translate_powershell_error(raw)
             if MODULE_MISSING_MARKER in raw:
                 raise _EditionUnavailable(detail)
-            raise VirtualDesktopError(detail or f"PowerShell exit {completed.returncode}")
+            raise VirtualDesktopError(detail or t("powershell.exit", code=completed.returncode))
         return stdout
 
 
@@ -322,7 +321,7 @@ class PersistentPowerShellRunner:
                 # Na close() geen nieuw proces meer starten: een worker die bij
                 # het afsluiten nog een volgende aanroep doet (ensure_layout doet
                 # er meerdere), liet anders een verse PowerShell achter.
-                raise VirtualDesktopError("PowerShell is afgesloten.")
+                raise VirtualDesktopError(t("powershell.closed"))
             if self._process is None:
                 self._start()
             self._counter += 1
@@ -339,14 +338,14 @@ class PersistentPowerShellRunner:
                 except OSError as error:
                     self._stop()
                     raise VirtualDesktopError(
-                        f"PowerShell nam de opdracht niet aan: {error}"
+                        t("powershell.refused", error=error)
                     ) from error
             status, text = self._await_result(nonce)
             if status == "OK":
                 return text
             # Na een fout de sessie niet vertrouwen; de volgende aanroep start vers.
             self._stop()
-            raise VirtualDesktopError(text or "PowerShell gaf een fout zonder melding.")
+            raise VirtualDesktopError(text or t("powershell.no_message"))
 
     def close(self) -> None:
         self._closed = True
@@ -400,7 +399,7 @@ class PersistentPowerShellRunner:
             )
         except FileNotFoundError as error:
             raise _EditionUnavailable(
-                f"{executable} niet gevonden. Installeer Windows PowerShell."
+                t("powershell.not_found", executable=executable)
             ) from error
         lines: queue.Queue[str | None] = queue.Queue()
         reader = threading.Thread(
@@ -416,7 +415,7 @@ class PersistentPowerShellRunner:
             if line is None:
                 self._stop()
                 detail = translate_powershell_error("\n".join(noise[-20:]).strip())
-                raise VirtualDesktopError(detail or "PowerShell startte niet.")
+                raise VirtualDesktopError(detail or t("powershell.no_start"))
             if line == HOST_READY:
                 return
             if line.startswith(HOST_FAILED + " "):
@@ -430,7 +429,7 @@ class PersistentPowerShellRunner:
     def _send(self, line: str) -> None:
         process = self._process
         if process is None or process.stdin is None:
-            raise OSError("PowerShell-proces niet gestart")
+            raise OSError(t("powershell.no_process"))
         process.stdin.write((line + "\n").encode("ascii"))
         process.stdin.flush()
 
@@ -441,7 +440,7 @@ class PersistentPowerShellRunner:
             line = self._next_line(deadline)
             if line is None:
                 self._stop()
-                raise VirtualDesktopError("PowerShell stopte onverwacht.")
+                raise VirtualDesktopError(t("powershell.stopped"))
             if not line.startswith(prefix):
                 continue  # bv. Write-Host-uitvoer van de module
             status, _, payload = line[len(prefix) :].partition(" ")
@@ -455,9 +454,9 @@ class PersistentPowerShellRunner:
         except queue.Empty:
             self._stop()
             raise VirtualDesktopError(
-                "PowerShell startte niet op tijd."
+                t("powershell.start_timeout")
                 if starting
-                else "PowerShell reageerde niet op tijd."
+                else t("powershell.timeout")
             ) from None
 
     def _stop(self) -> None:
@@ -553,7 +552,7 @@ def load_layout_names(path: Path | None = None) -> list[str]:
     try:
         data = json.loads(file_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise VirtualDesktopError(f"Config onleesbaar: {error}") from error
+        raise VirtualDesktopError(t("config.unreadable", error=error)) from error
     if not isinstance(data, dict) or "desktops" not in data:
         return list(DEFAULT_DESKTOP_NAMES)
     raw = data["desktops"]
@@ -655,7 +654,7 @@ def parse_json_list(payload: str) -> list[object]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError as error:
-        raise VirtualDesktopError(f"Ongeldige JSON van PowerShell: {error}") from error
+        raise VirtualDesktopError(t("powershell.bad_json", error=error)) from error
     if isinstance(data, list):
         return data
     return [data]
@@ -757,14 +756,14 @@ def ps_quote(value: str) -> str:
 
 def format_desktop_line(desktop: Desktop) -> str:
     if desktop.visible:
-        return f"{desktop.number}  {desktop.name}  zichtbaar"
+        return f"{desktop.number}  {desktop.name}  {t('desktop.visible')}"
     return f"{desktop.number}  {desktop.name}"
 
 
 def format_window_line(window: WindowInfo) -> str:
     line = f"{window.title} · {window.process_name}"
     if window.pinned:
-        return f"{line} · vastgepind"
+        return f"{line} · {t('window.pinned')}"
     return line
 
 
@@ -1008,16 +1007,16 @@ def main(
     argv: list[str] | None = None, manager: DesktopManager | None = None
 ) -> int:
     parser = argparse.ArgumentParser(
-        description="Beheer virtuele desktops via VirtualDesktop."
+        description=t("cli.description")
     )
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--list", action="store_true", help="Toon alle desktops")
+    group.add_argument("--list", action="store_true", help=t("cli.list"))
     group.add_argument(
         "--ensure",
         action="store_true",
-        help="Zet de werkopstelling (alleen ontbrekende namen)",
+        help=t("cli.ensure"),
     )
-    group.add_argument("--switch", metavar="NAAM", help="Spring naar desktop")
+    group.add_argument("--switch", metavar=t("cli.name"), help=t("cli.switch"))
     args = parser.parse_args(argv)
     mgr = manager or DesktopManager()
     try:
@@ -1030,10 +1029,10 @@ def main(
                 print(format_desktop_line(desktop))
             return 0
         mgr.switch_desktop(args.switch)
-        print(f"Overgeschakeld naar {args.switch}")
+        print(t("cli.switched", name=args.switch))
         return 0
     except VirtualDesktopError as error:
-        print(f"FOUT: {error}", file=sys.stderr)
+        print(t("log.error", message=error), file=sys.stderr)
         return 1
 
 

@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from PySide6.QtCore import QRect, QSize, Qt
 from PySide6.QtGui import QImage
 
+from texts import t
+
 GW_OWNER = 4
 GWL_EXSTYLE = -20
 GCLP_HICON = -14
@@ -197,7 +199,7 @@ def _desktop_lookup() -> Iterator:
             ctypes.byref(pointer),
         )
         if status < 0 or not pointer.value:
-            raise OSError("Windows geeft geen toegang tot de virtuele desktops.")
+            raise OSError(t("window.no_access"))
         vtable = ctypes.cast(
             ctypes.cast(pointer, ctypes.POINTER(HANDLE))[0], ctypes.POINTER(HANDLE)
         )

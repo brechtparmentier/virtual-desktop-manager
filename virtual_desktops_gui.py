@@ -64,6 +64,7 @@ from process_info import (
 from reopen_rules import looks_unsaved
 from app_log import append_line as append_log_line
 from single_instance import SHOWN, SILENT, SingleInstance
+from texts import t
 from virtual_desktops import (
     Desktop,
     DesktopManager,
@@ -560,37 +561,37 @@ class DesktopRow(QWidget):
         number = QLabel(str(desktop.number))
         number.setObjectName("rowNumber")
         number.setFixedWidth(20)
-        name = QLabel(desktop.name or f"Desktop {desktop.number}")
+        name = QLabel(desktop.name or t("desktop.fallback", number=desktop.number))
         row.addWidget(number)
         row.addWidget(name, stretch=1)
         if desktop.visible:
-            chip = QLabel("zichtbaar")
+            chip = QLabel(t("desktop.visible"))
             chip.setObjectName("visibleChip")
             row.addWidget(chip)
         if memory_text:
             memory = QLabel(memory_text)
             memory.setObjectName("rowMemory")
             memory.setToolTip(
-                "Privégeheugen van de programma's met een venster op deze desktop"
+                t("row.memory_tip")
             )
             row.addWidget(memory)
-        switch_button = QPushButton("Springen")
+        switch_button = QPushButton(t("row.switch"))
         switch_button.clicked.connect(lambda _checked=False: on_switch())
         # Hernoemen en verwijderen zitten achter "Meer": ze zijn zeldzaam, en
         # met Parkeren erbij paste de rij niet meer in de kaart.
-        more_button = QPushButton("Meer")
-        more_button.setToolTip("Hernoemen of verwijderen")
+        more_button = QPushButton(t("row.more"))
+        more_button.setToolTip(t("row.more_tip"))
         more_menu = QMenu(more_button)
-        self.rename_action = more_menu.addAction("Hernoemen…")
+        self.rename_action = more_menu.addAction(t("row.rename"))
         self.rename_action.triggered.connect(lambda _checked=False: on_rename())
-        self.remove_action = more_menu.addAction("Verwijderen")
+        self.remove_action = more_menu.addAction(t("row.remove"))
         self.remove_action.triggered.connect(lambda _checked=False: on_remove())
         more_button.setMenu(more_menu)
         buttons = [switch_button, more_button]
         if on_park is not None:
-            park_button = QPushButton("Parkeren")
+            park_button = QPushButton(t("park.action"))
             park_button.setToolTip(
-                "Bewaar waar je mee bezig was en sluit de vensters van deze desktop"
+                t("row.park_tip")
             )
             park_button.clicked.connect(lambda _checked=False: on_park())
             buttons.insert(1, park_button)
@@ -624,7 +625,7 @@ class MoveToDesktopPopup(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(8)
 
-        heading = QLabel(f"Verplaats: {title[:48]}")
+        heading = QLabel(t("move.title", title=title[:48]))
         heading.setObjectName("popupTitle")
         heading.setWordWrap(True)
         layout.addWidget(heading)
@@ -634,15 +635,15 @@ class MoveToDesktopPopup(QWidget):
         list_layout.setContentsMargins(0, 0, 0, 0)
         list_layout.setSpacing(4)
         if not desktops:
-            empty = QLabel("Nog geen desktops — klik Vernieuwen")
+            empty = QLabel(t("move.no_desktops"))
             empty.setObjectName("emptyHint")
             empty.setWordWrap(True)
             list_layout.addWidget(empty)
         else:
             for desktop in desktops:
-                label = desktop.name or f"Desktop {desktop.number}"
+                label = desktop.name or t("desktop.fallback", number=desktop.number)
                 if desktop.visible:
-                    label = f"{label} · huidige"
+                    label = t("move.current", label=label)
                 button = QPushButton(label)
                 button.setObjectName("desktopChoice")
                 button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -661,10 +662,10 @@ class MoveToDesktopPopup(QWidget):
         create_row = QHBoxLayout()
         create_row.setSpacing(8)
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Nieuwe desktop…")
+        self.name_edit.setPlaceholderText(t("move.new_name"))
         self.name_edit.returnPressed.connect(self._create)
         self.name_edit.textChanged.connect(self._sync_create)
-        self.create_button = QPushButton("Maken en naartoe")
+        self.create_button = QPushButton(t("move.create"))
         self.create_button.setObjectName("primary")
         self.create_button.clicked.connect(self._create)
         create_row.addWidget(self.name_edit, stretch=1)
@@ -794,7 +795,7 @@ class StatusChip(QLabel):
         self.detail = detail
         if detail:
             self.setCursor(Qt.CursorShape.PointingHandCursor)
-            self.setToolTip("Klik voor uitleg")
+            self.setToolTip(t("chip.tip"))
         else:
             self.unsetCursor()
             self.setToolTip("")
@@ -821,7 +822,7 @@ class CleanupDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self.setObjectName("shell")
-        self.setWindowTitle("Vensters opruimen")
+        self.setWindowTitle(t("cleanup.title"))
         self.setStyleSheet(STYLESHEET)
         self.resize(1100, 700)
 
@@ -829,9 +830,7 @@ class CleanupDialog(QDialog):
         root.setContentsMargins(GAP_XL, GAP_L, GAP_XL, GAP_L)
         root.setSpacing(GAP_M)
         intro = QLabel(
-            "Alles staat nu samen. Klik de vensters aan die dicht mogen. "
-            "Ze sluiten zoals met het kruisje. Bewaar belangrijk werk eerst zelf: "
-            "niet elk programma vraagt ernaar."
+            t("cleanup.intro")
         )
         intro.setWordWrap(True)
         root.addWidget(intro)
@@ -855,7 +854,7 @@ class CleanupDialog(QDialog):
         row = QHBoxLayout()
         row.setSpacing(GAP_S)
         row.addStretch()
-        keep_button = QPushButton("Niets sluiten")
+        keep_button = QPushButton(t("cleanup.keep"))
         keep_button.setAutoDefault(False)
         keep_button.clicked.connect(self.reject)
         self.close_button = QPushButton()
@@ -878,7 +877,7 @@ class CleanupDialog(QDialog):
 
     def _sync(self, *_args) -> None:
         count = len(self.selected_hwnds())
-        self.close_button.setText(f"Sluiten ({count})")
+        self.close_button.setText(t("cleanup.close", count=count))
         self.close_button.setEnabled(count > 0)
 
     def _close(self) -> None:
@@ -903,7 +902,7 @@ class BundleDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self.setObjectName("shell")
-        self.setWindowTitle("Vensters bundelen")
+        self.setWindowTitle(t("bundle.title"))
         self.setStyleSheet(STYLESHEET)
         self.resize(1100, 700)
         self._existing_names = set(existing_names)
@@ -911,7 +910,7 @@ class BundleDialog(QDialog):
         root = QVBoxLayout(self)
         root.setContentsMargins(GAP_XL, GAP_L, GAP_XL, GAP_L)
         root.setSpacing(GAP_M)
-        root.addWidget(QLabel("Klik de vensters aan die samen horen."))
+        root.addWidget(QLabel(t("bundle.intro")))
 
         sheet = QWidget()
         sheet.setObjectName("sheet")
@@ -931,14 +930,14 @@ class BundleDialog(QDialog):
         scroll.viewport().setAutoFillBackground(False)
         root.addWidget(scroll, stretch=1)
         if not windows:
-            root.addWidget(QLabel("Geen andere vensters gevonden."))
+            root.addWidget(QLabel(t("windows.none")))
 
         row = QHBoxLayout()
         row.setSpacing(GAP_S)
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Naam van de nieuwe desktop")
+        self.name_edit.setPlaceholderText(t("bundle.name"))
         self.name_edit.textChanged.connect(self._sync)
-        cancel_button = QPushButton("Annuleren")
+        cancel_button = QPushButton(t("cancel"))
         cancel_button.setAutoDefault(False)
         cancel_button.clicked.connect(self.reject)
         self.bundle_button = QPushButton()
@@ -962,8 +961,11 @@ class BundleDialog(QDialog):
     def _sync(self, *_args) -> None:
         count = len(self.selected_hwnds())
         name = parse_desktop_name(self.name_edit.text())
-        verb = "Naar bestaande desktop" if name in self._existing_names else "Bundelen"
-        self.bundle_button.setText(f"{verb} ({count})")
+        if name in self._existing_names:
+            text = t("bundle.to_existing", count=count)
+        else:
+            text = t("bundle.action", count=count)
+        self.bundle_button.setText(text)
         self.bundle_button.setEnabled(count > 0 and name is not None)
 
     def _bundle(self) -> None:
@@ -989,7 +991,7 @@ class GatherDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self.setObjectName("shell")
-        self.setWindowTitle("Alles verzamelen")
+        self.setWindowTitle(t("gather.title"))
         self.setStyleSheet(STYLESHEET)
         self._extra_desktops = extra_desktops
 
@@ -997,8 +999,7 @@ class GatherDialog(QDialog):
         root.setContentsMargins(GAP_XL, GAP_L, GAP_XL, GAP_L)
         root.setSpacing(GAP_M)
         intro = QLabel(
-            "Alle vensters komen naar deze desktop, op het scherm dat je kiest. "
-            "Er gaat geen venster dicht."
+            t("gather.intro")
         )
         intro.setWordWrap(True)
         root.addWidget(intro)
@@ -1012,23 +1013,23 @@ class GatherDialog(QDialog):
             self.screen_buttons.append(button)
             root.addWidget(button)
 
-        self.close_check = QCheckBox("Lege desktops daarna sluiten")
+        self.close_check = QCheckBox(t("gather.close_empty"))
         self.close_check.setEnabled(extra_desktops > 0)
         if extra_desktops > 0:
             self.close_check.setToolTip(
-                "Een desktop met een venster dat niet mee wilde, blijft staan."
+                t("gather.close_empty_tip")
             )
         else:
-            self.close_check.setToolTip("Er is maar één desktop.")
+            self.close_check.setToolTip(t("gather.one_desktop"))
         root.addWidget(self.close_check)
 
         row = QHBoxLayout()
         row.setSpacing(GAP_S)
         row.addStretch()
-        cancel_button = QPushButton("Annuleren")
+        cancel_button = QPushButton(t("cancel"))
         cancel_button.setAutoDefault(False)
         cancel_button.clicked.connect(self.reject)
-        self.gather_button = QPushButton("Verzamelen")
+        self.gather_button = QPushButton(t("gather.action"))
         self.gather_button.setObjectName("primary")
         self.gather_button.setDefault(True)
         self.gather_button.clicked.connect(self._gather)
@@ -1047,11 +1048,9 @@ class GatherDialog(QDialog):
         if close_empty:
             answer = QMessageBox.question(
                 self,
-                "Lege desktops sluiten",
+                t("gather.confirm.title"),
                 (
-                    f"Er zijn nu {self._extra_desktops} extra desktops. "
-                    "Na het verzamelen gaan de lege dicht. "
-                    "Vensters gaan nooit dicht. Doorgaan?"
+                    t("gather.confirm.text", count=self._extra_desktops)
                 ),
             )
             if answer != QMessageBox.StandardButton.Yes:
@@ -1062,18 +1061,18 @@ class GatherDialog(QDialog):
 
 # Pauze na het wisselen van desktop, voor de vensters van het terughalen opengaan.
 RESTORE_SWITCH_PAUSE = 0.6
-PARK_QUESTION = "Waar was je mee bezig, wat is de volgende stap?"
+PARK_QUESTION = t("park.question")
 
 
 def park_window_line(window, memory: str = "") -> str:
     """Eén venster in de parkeerlijst: wat er straks mee gebeurt."""
-    mark = "↺ heropent" if window.reopen.possible else "✎ zelf openen"
+    mark = t("park.reopens") if window.reopen.possible else t("park.manual")
     line = f"{window.title}  ·  {mark}"
     if memory:
         # Vooraan: lange titels lopen rechts uit beeld.
         line = f"{memory}  ·  {line}"
     if looks_unsaved(window.title):
-        line += "  ·  ⚠ niet bewaard?"
+        line += f"  ·  {t('park.unsaved')}"
     return line
 
 
@@ -1093,15 +1092,20 @@ def sort_by_memory(items: list, report: MemoryReport | None, pid_of) -> list:
 
 def format_parked_item(parked: ParkedDesktop) -> str:
     """Twee regels in de lijst van geparkeerde desktops."""
-    note = parked.note or "(geen zin)"
+    note = parked.note or t("parked.no_note")
     count = len(parked.windows)
     reopen = len(parked.reopenable)
     details = (
-        f"{parked.desktop_name} · {parked.parked_at:%d/%m/%Y %H:%M} · "
-        f"{count} vensters, {reopen} heropent vanzelf"
+        t(
+            "parked.details",
+            name=parked.desktop_name,
+            moment=parked.parked_at,
+            count=count,
+            reopen=reopen,
+        )
     )
     if parked.restored_at:
-        details += f" · teruggehaald {parked.restored_at[-1]:%d/%m %H:%M}"
+        details += " · " + t("parked.restored", moment=parked.restored_at[-1])
     return f"{note}\n{details}"
 
 
@@ -1119,7 +1123,7 @@ class ParkDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self.setObjectName("shell")
-        self.setWindowTitle(f"Parkeren: {desktop_label}")
+        self.setWindowTitle(t("park.title", desktop=desktop_label))
         self.setStyleSheet(STYLESHEET)
         self.resize(760, 560)
         self._count = len(candidates)
@@ -1131,14 +1135,14 @@ class ParkDialog(QDialog):
         question.setObjectName("parkQuestion")
         root.addWidget(question)
         self.note_edit = QLineEdit()
-        self.note_edit.setPlaceholderText("Bv. Handleiding hoofdstuk 3 nalezen, daarna PR openen.")
+        self.note_edit.setPlaceholderText(t("park.example"))
         self.note_edit.textChanged.connect(self._sync)
         root.addWidget(self.note_edit)
 
         if candidates:
-            intro = QLabel(f"Deze {self._count} vensters gaan dicht:")
+            intro = QLabel(t("park.closing", count=self._count))
         else:
-            intro = QLabel("Op deze desktop staan geen vensters om te sluiten.")
+            intro = QLabel(t("park.no_windows"))
         intro.setWordWrap(True)
         root.addWidget(intro)
         self.window_list = QListWidget()
@@ -1153,8 +1157,7 @@ class ParkDialog(QDialog):
             self.window_list.addItem(item)
         root.addWidget(self.window_list, stretch=1)
         hint = QLabel(
-            "Bewaar belangrijk werk eerst zelf: niet elk programma vraagt ernaar. "
-            "Vraagt een venster om op te slaan, dan blijft het open. Het log zegt welk."
+            t("park.hint")
         )
         hint.setObjectName("summary")
         hint.setWordWrap(True)
@@ -1162,10 +1165,10 @@ class ParkDialog(QDialog):
 
         row = QHBoxLayout()
         row.addStretch()
-        cancel_button = QPushButton("Annuleren")
+        cancel_button = QPushButton(t("cancel"))
         cancel_button.setAutoDefault(False)
         cancel_button.clicked.connect(self.reject)
-        self.park_button = QPushButton(f"Parkeren en sluiten ({self._count})")
+        self.park_button = QPushButton(t("park.confirm", count=self._count))
         self.park_button.setObjectName("primary")
         # Geen standaardknop: Enter in het tekstveld mag geen vensters sluiten.
         self.park_button.setAutoDefault(False)
@@ -1190,17 +1193,28 @@ class ParkDialog(QDialog):
 def idle_text(candidate: Candidate, now: datetime) -> str:
     """'3 u niet vooraan', of 'meer dan 2 u' als het nooit gezien is."""
     if candidate.last_seen is None:
-        return "meer dan 2 u niet vooraan"
+        return t("question.idle_long")
     hours = int((now - candidate.last_seen).total_seconds() // 3600)
-    return f"{max(hours, 2)} u niet vooraan"
+    return t("question.idle", hours=max(hours, 2))
 
 
 def candidate_line(candidate: Candidate, now: datetime) -> str:
-    kind = " (desktop)" if candidate.kind == "desktop" else ""
+    label = candidate.label
+    if candidate.kind == "desktop":
+        label = t("question.desktop_label", name=label)
     return (
-        f"{candidate.label}{kind}  ·  {format_bytes(candidate.bytes)}"
+        f"{label}  ·  {format_bytes(candidate.bytes)}"
         f"  ·  {idle_text(candidate, now)}"
     )
+
+
+def choice_text(choice: str) -> str:
+    """Het antwoord zoals je het ziet; in het log staat de vaste waarde."""
+    if choice == opruimen.PARK:
+        return t("question.choice.park")
+    if choice == opruimen.CLOSE:
+        return t("question.choice.close")
+    return t("question.choice.keep")
 
 
 class MemoryQuestion(QWidget):
@@ -1218,7 +1232,7 @@ class MemoryQuestion(QWidget):
     def __init__(self, survey: Survey, parent: QWidget | None = None) -> None:
         super().__init__(parent, Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
         self.setObjectName("shell")
-        self.setWindowTitle("Mag dit dicht?")
+        self.setWindowTitle(t("question.title"))
         self.setStyleSheet(STYLESHEET)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self._survey = survey
@@ -1228,11 +1242,11 @@ class MemoryQuestion(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(GAP_L, GAP_M, GAP_L, GAP_M)
         root.setSpacing(GAP_S)
-        heading = QLabel(f"Geheugen bijna vol: {survey.percent:.0f} %")
+        heading = QLabel(t("question.heading", percent=survey.percent))
         heading.setObjectName("parkQuestion")
         root.addWidget(heading)
         detail = QLabel(
-            f"{format_bytes(survey.used)} van {format_bytes(survey.limit)} in gebruik."
+            t("question.detail", used=format_bytes(survey.used), limit=format_bytes(survey.limit))
         )
         detail.setObjectName("summary")
         root.addWidget(detail)
@@ -1244,7 +1258,7 @@ class MemoryQuestion(QWidget):
             root.addLayout(self._row(index, candidate))
         bottom = QHBoxLayout()
         bottom.addStretch()
-        self.keep_all_button = QPushButton("Alles laten staan")
+        self.keep_all_button = QPushButton(t("question.keep_all"))
         self.keep_all_button.setAutoDefault(False)
         self.keep_all_button.clicked.connect(self._keep_all)
         bottom.addWidget(self.keep_all_button)
@@ -1258,18 +1272,18 @@ class MemoryQuestion(QWidget):
         text.setWordWrap(True)
         box.addWidget(text)
         buttons = QHBoxLayout()
-        action = QPushButton("Parkeren" if candidate.kind == "desktop" else "Sluiten")
+        action = QPushButton(t("park.action") if candidate.kind == "desktop" else t("question.close"))
         action.setObjectName("primary")
         action.setAutoDefault(False)
         action.clicked.connect(lambda _=False, i=index: self._answer(i, candidate.action))
-        keep = QPushButton("Laat staan")
+        keep = QPushButton(t("question.keep"))
         keep.setAutoDefault(False)
         keep.clicked.connect(lambda _=False, i=index: self._answer(i, opruimen.KEEP))
         buttons.addWidget(action)
         buttons.addWidget(keep)
         row = [action, keep]
         if candidate.hwnds:
-            show = QPushButton("Toon app")
+            show = QPushButton(t("question.show"))
             show.setAutoDefault(False)
             show.clicked.connect(lambda _=False, c=candidate: self.show_requested.emit(c))
             buttons.addWidget(show)
@@ -1290,7 +1304,7 @@ class MemoryQuestion(QWidget):
         """Zeg het bij de regel zelf; het log leest niemand op dat moment."""
         text, _buttons = self._rows[self._survey.candidates.index(candidate)]
         line = candidate_line(candidate, self._survey.moment)
-        text.setText(f"{line}  ·  kon niet getoond worden")
+        text.setText(f"{line}  ·  {t('question.not_shown')}")
 
     def _answer(self, index: int, choice: str) -> None:
         candidate = self._survey.candidates[index]
@@ -1300,7 +1314,7 @@ class MemoryQuestion(QWidget):
         text, buttons = self._rows[index]
         for button in buttons:
             button.setEnabled(False)
-        text.setText(f"{text.text()}  ·  {choice}")
+        text.setText(f"{text.text()}  ·  {choice_text(choice)}")
         self.answered.emit(candidate, choice)
         if not self._open:
             self.close()
@@ -1338,7 +1352,7 @@ class ParkedListDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self.setObjectName("shell")
-        self.setWindowTitle("Geparkeerde desktops")
+        self.setWindowTitle(t("parked.title"))
         self.setStyleSheet(STYLESHEET)
         self.resize(760, 520)
         self._parked = list(parked)
@@ -1347,7 +1361,7 @@ class ParkedListDialog(QDialog):
         root.setContentsMargins(GAP_XL, GAP_L, GAP_XL, GAP_L)
         root.setSpacing(GAP_M)
         root.addWidget(
-            QLabel("Kies wat je terughaalt." if parked else "Nog niets geparkeerd.")
+            QLabel(t("parked.choose") if parked else t("parked.none"))
         )
         self.parked_list = QListWidget()
         for index, item in enumerate(self._parked):
@@ -1362,10 +1376,10 @@ class ParkedListDialog(QDialog):
 
         row = QHBoxLayout()
         row.addStretch()
-        cancel_button = QPushButton("Annuleren")
+        cancel_button = QPushButton(t("cancel"))
         cancel_button.setAutoDefault(False)
         cancel_button.clicked.connect(self.reject)
-        self.restore_button = QPushButton("Terughalen")
+        self.restore_button = QPushButton(t("parked.restore"))
         self.restore_button.setObjectName("primary")
         self.restore_button.setDefault(True)
         self.restore_button.clicked.connect(self._restore)
@@ -1402,27 +1416,26 @@ class RestoreDialog(QDialog):
         super().__init__(None)
         parked = result.parked
         self.setObjectName("shell")
-        self.setWindowTitle(f"Terug: {parked.desktop_name}")
+        self.setWindowTitle(t("restore.title", name=parked.desktop_name))
         self.setStyleSheet(STYLESHEET)
         self.resize(720, 520)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(GAP_XL, GAP_L, GAP_XL, GAP_L)
         root.setSpacing(GAP_M)
-        note = QLabel(parked.note or "(geen zin bewaard)")
+        note = QLabel(parked.note or t("restore.no_note"))
         note.setObjectName("parkNote")
         note.setWordWrap(True)
         note.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         root.addWidget(note)
         root.addWidget(
             QLabel(
-                f"Geparkeerd op {parked.parked_at:%d/%m/%Y %H:%M}. "
-                f"{len(result.opened)} vensters gaan vanzelf open."
+                t("restore.details", moment=parked.parked_at, count=len(result.opened))
             )
         )
         manual = parked.manual
         if manual or result.failed:
-            kicker = QLabel("ZELF OPENEN")
+            kicker = QLabel(t("restore.manual"))
             kicker.setObjectName("kicker")
             root.addWidget(kicker)
             self.manual_list = QListWidget()
@@ -1431,16 +1444,16 @@ class RestoreDialog(QDialog):
                 item.setToolTip(window.reopen.reason or window.exe_path)
                 self.manual_list.addItem(item)
             for line in result.failed:
-                self.manual_list.addItem(QListWidgetItem(f"Lukte niet: {line}"))
+                self.manual_list.addItem(QListWidgetItem(t("restore.failed", line=line)))
             root.addWidget(self.manual_list, stretch=1)
         else:
             self.manual_list = None
-            root.addWidget(QLabel("Er is niets dat je zelf moet openen."))
+            root.addWidget(QLabel(t("restore.nothing_manual")))
             root.addStretch()
 
         row = QHBoxLayout()
         row.addStretch()
-        done = QPushButton("Klaar")
+        done = QPushButton(t("restore.done"))
         done.setObjectName("primary")
         done.setDefault(True)
         done.clicked.connect(self.accept)
@@ -1468,7 +1481,7 @@ class DesktopSwitcherBar(QWidget):
         self.setObjectName("switcherBar")
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
-        self.setWindowTitle("Desktop-switcher")
+        self.setWindowTitle(t("switcher.title"))
         self.setStyleSheet(STYLESHEET)
         self._drag_offset: QPoint | None = None
 
@@ -1483,7 +1496,7 @@ class DesktopSwitcherBar(QWidget):
 
         self.close_button = QPushButton("×")
         self.close_button.setObjectName("switcherClose")
-        self.close_button.setToolTip("Switcher verbergen")
+        self.close_button.setToolTip(t("switcher.hide"))
         self.close_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.close_button.setFixedSize(22, 22)
         self.close_button.clicked.connect(lambda _checked=False: self._hide_from_user())
@@ -1506,14 +1519,14 @@ class DesktopSwitcherBar(QWidget):
                 widget.setParent(None)
                 widget.deleteLater()
         for desktop in desktops:
-            label = desktop.name or f"Desktop {desktop.number}"
+            label = desktop.name or t("desktop.fallback", number=desktop.number)
             chip = QPushButton(label)
             chip.setObjectName(
                 "switcherChipCurrent" if desktop.visible else "switcherChip"
             )
             chip.setCursor(Qt.CursorShape.PointingHandCursor)
             chip.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            chip.setToolTip(f"Springen naar {label}")
+            chip.setToolTip(t("desktop.switch_to", name=label))
             chip.clicked.connect(bind_desktop(self._choose, desktop))
             self._flow.addWidget(chip)
         self.adjustSize()
@@ -1561,7 +1574,7 @@ class DesktopWindow(QWidget):
     ) -> None:
         super().__init__()
         self.setObjectName("shell")
-        self.setWindowTitle("Virtuele desktops")
+        self.setWindowTitle(t("app.name"))
         self.setMinimumSize(QSize(900, 640))
         self.setStyleSheet(STYLESHEET)
 
@@ -1611,19 +1624,19 @@ class DesktopWindow(QWidget):
 
         header = QHBoxLayout()
         header.setSpacing(GAP_S)
-        title = QLabel("Virtuele desktops")
+        title = QLabel(t("app.name"))
         title.setObjectName("title")
-        self.status_chip = StatusChip("niet geladen")
+        self.status_chip = StatusChip(t("chip.not_loaded"))
         self.status_chip.clicked.connect(self._show_chip_detail)
         self.status_chip.setObjectName("statusChip")
-        self.summary_label = QLabel("Nog niets gedaan in deze sessie.")
+        self.summary_label = QLabel(t("main.nothing_done"))
         self.summary_label.setObjectName("summary")
         self.summary_label.setWordWrap(True)
-        self.refresh_button = QPushButton("Vernieuwen")
+        self.refresh_button = QPushButton(t("main.refresh"))
         self.refresh_button.clicked.connect(self.refresh)
-        self.tray_button = QPushButton("Naar systeemvak")
+        self.tray_button = QPushButton(t("main.to_tray"))
         self.tray_button.clicked.connect(self._hide_to_tray)
-        self.switcher_button = QPushButton("Switcher verbergen")
+        self.switcher_button = QPushButton(t("switcher.hide"))
         self.switcher_button.clicked.connect(self._toggle_switcher)
         header.addWidget(title)
         header.addSpacing(GAP_S)
@@ -1636,35 +1649,34 @@ class DesktopWindow(QWidget):
         root.addLayout(header)
         root.addSpacing(GAP_S)
 
-        self.new_button = QPushButton("Nieuw…")
+        self.new_button = QPushButton(t("main.new"))
         self.new_button.setObjectName("compact")
         self.new_button.clicked.connect(self._on_new_clicked)
-        self.parked_button = QPushButton("Geparkeerd…")
+        self.parked_button = QPushButton(t("main.parked"))
         self.parked_button.setObjectName("compact")
-        self.parked_button.setToolTip("Een geparkeerde desktop terughalen")
+        self.parked_button.setToolTip(t("main.parked_tip"))
         self.parked_button.clicked.connect(self._on_parked_clicked)
         desktop_actions = QWidget()
         desktop_actions_layout = QHBoxLayout(desktop_actions)
         desktop_actions_layout.setContentsMargins(0, 0, 0, 0)
         desktop_actions_layout.setSpacing(GAP_S)
-        self.gather_button = QPushButton("Alles verzamelen…")
+        self.gather_button = QPushButton(t("main.gather"))
         self.gather_button.setObjectName("compact")
         self.gather_button.setToolTip(
-            "Alle vensters naar deze desktop en naar één scherm, "
-            "en desgewenst de lege desktops sluiten"
+            t("main.gather_tip")
         )
         self.gather_button.clicked.connect(self._on_gather_clicked)
         desktop_actions_layout.addWidget(self.gather_button)
         desktop_actions_layout.addWidget(self.parked_button)
         desktop_actions_layout.addWidget(self.new_button)
-        desktops_block, desktops_layout = _card("DESKTOPS", desktop_actions)
+        desktops_block, desktops_layout = _card(t("main.desktops"), desktop_actions)
 
         sheet = QWidget()
         sheet.setObjectName("sheet")
         sheet_layout = QVBoxLayout(sheet)
         sheet_layout.setContentsMargins(0, 0, 0, 0)
         self.empty_desktops = QLabel(
-            "Nog geen desktops in beeld. Zet de werkopstelling of klik Vernieuwen."
+            t("main.no_desktops")
         )
         self.empty_desktops.setObjectName("emptyHint")
         self.empty_desktops.setWordWrap(True)
@@ -1692,30 +1704,29 @@ class DesktopWindow(QWidget):
         self.shared_memory_label.setObjectName("sharedMemory")
         self.shared_memory_label.setWordWrap(True)
         self.shared_memory_label.setToolTip(
-            "Programma's met vensters op meer dan één desktop. "
-            "Hun geheugen telt bij geen enkele desktop mee."
+            t("main.shared_tip")
         )
         self.shared_memory_label.hide()
         desktops_layout.addWidget(self.shared_memory_label)
 
-        self.bundle_button = QPushButton("Bundelen…")
+        self.bundle_button = QPushButton(t("main.bundle"))
         self.bundle_button.setObjectName("compact")
         self.bundle_button.setToolTip(
-            "Kies vensters op hun preview en zet ze samen op een nieuwe desktop"
+            t("main.bundle_tip")
         )
         self.bundle_button.clicked.connect(self._on_bundle_clicked)
-        windows_block, windows_layout = _card("VENSTERS", self.bundle_button)
+        windows_block, windows_layout = _card(t("main.windows"), self.bundle_button)
         self.window_list = QListWidget()
         self.window_list.setObjectName("windowList")
         self.window_list.itemSelectionChanged.connect(self._sync_window_actions)
         windows_layout.addWidget(self.window_list, stretch=1)
         window_actions = QHBoxLayout()
         window_actions.setSpacing(GAP_S)
-        self.move_button = QPushButton("Naar desktop")
+        self.move_button = QPushButton(t("main.move"))
         self.move_button.clicked.connect(self._on_move_clicked)
-        self.pin_button = QPushButton("Vastpinnen")
+        self.pin_button = QPushButton(t("main.pin"))
         self.pin_button.clicked.connect(self._on_pin_clicked)
-        self.unpin_button = QPushButton("Losmaken")
+        self.unpin_button = QPushButton(t("main.unpin"))
         self.unpin_button.clicked.connect(self._on_unpin_clicked)
         window_actions.addWidget(self.move_button)
         window_actions.addWidget(self.pin_button)
@@ -1742,7 +1753,7 @@ class DesktopWindow(QWidget):
         self.layout_list.hide()
         for name in load_layout_names(self._config_path):
             self.layout_list.addItem(name)
-        layout_card, layout_layout = _card("WERKOPSTELLING")
+        layout_card, layout_layout = _card(t("layout.title"))
         layout_layout.setSpacing(GAP_S)
         self.layout_chips = LayoutChipStrip()
         self.layout_chips.name_selected.connect(self.layout_list.setCurrentRow)
@@ -1751,13 +1762,13 @@ class DesktopWindow(QWidget):
         name_row = QHBoxLayout()
         name_row.setSpacing(GAP_S)
         self.layout_edit = QLineEdit()
-        self.layout_edit.setPlaceholderText("Nieuwe naam")
+        self.layout_edit.setPlaceholderText(t("layout.new_name"))
         self.layout_edit.returnPressed.connect(self._add_layout_name)
-        add_button = QPushButton("Toevoegen")
+        add_button = QPushButton(t("layout.add"))
         add_button.clicked.connect(self._add_layout_name)
-        remove_name_button = QPushButton("Naam weg")
+        remove_name_button = QPushButton(t("layout.remove"))
         remove_name_button.clicked.connect(self._remove_layout_name)
-        self.ensure_button = QPushButton("Werkopstelling zetten")
+        self.ensure_button = QPushButton(t("layout.apply"))
         self.ensure_button.setObjectName("primary")
         self.ensure_button.clicked.connect(self._on_ensure_clicked)
         name_row.addWidget(self.layout_edit, stretch=1)
@@ -1769,18 +1780,18 @@ class DesktopWindow(QWidget):
         layout_layout.addLayout(name_row)
         root.addWidget(layout_card)
 
-        log_card, log_layout = _card("LOG")
+        log_card, log_layout = _card(t("main.log"))
         log_layout.setSpacing(GAP_S)
         self.log = QTextEdit()
         self.log.setReadOnly(True)
-        self.log.setPlaceholderText("Acties en fouten verschijnen hier.")
+        self.log.setPlaceholderText(t("main.log_empty"))
         self.log.setMaximumHeight(62)
         self.log.setMinimumHeight(40)
         self.log.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         log_layout.addWidget(self.log)
         root.addWidget(log_card)
 
-        self._append_log(f"Virtuele desktops {version_label()}")
+        self._append_log(t("log.started", version=version_label()))
         self._setup_tray()
         self._setup_switcher()
         self._sync_window_actions()
@@ -1890,13 +1901,13 @@ class DesktopWindow(QWidget):
             except (RuntimeError, TypeError):
                 pass
 
-    def _run_task(self, fn, on_ok, busy_text: str = "Bezig…") -> None:
+    def _run_task(self, fn, on_ok, busy_text: str = t("main.busy")) -> None:
         if self._user_task_in_flight():
-            self._append_log("Nog bezig met de vorige actie; deze is overgeslagen.")
+            self._append_log(t("log.still_busy"))
             return
         self._set_busy(True)
         self.summary_label.setText(busy_text)
-        self._set_chip("bezig")
+        self._set_chip(t("chip.busy"))
         self._pending_on_ok = on_ok
         worker = TaskWorker(fn, parent=self)
         worker.finished_ok.connect(self._on_task_ok)
@@ -1938,16 +1949,16 @@ class DesktopWindow(QWidget):
         if self._selected_number not in numbers:
             self._selected_number = current.number if current else None
         if not self._desktops:
-            self._set_chip("geen desktop", warn=True)
+            self._set_chip(t("chip.no_desktop"), warn=True)
             self._append_log(
-                "Geen desktops ontvangen. Controleer of de module VirtualDesktop geladen is."
+                t("log.no_desktops")
             )
         elif current:
-            self._set_chip(current.name or f"Desktop {current.number}")
+            self._set_chip(current.name or t("desktop.fallback", number=current.number))
         else:
-            self._set_chip("geen desktop", warn=True)
+            self._set_chip(t("chip.no_desktop"), warn=True)
         self.summary_label.setText(
-            f"{len(self._desktops)} desktops · {len(self._windows)} vensters"
+            t("main.counts", desktops=len(self._desktops), windows=len(self._windows))
         )
         self._render_desktops()
         self._render_windows()
@@ -1989,7 +2000,7 @@ class DesktopWindow(QWidget):
             if selected is not None and window.hwnd == selected.hwnd:
                 self.window_list.setCurrentItem(item)
         if not self._windows:
-            placeholder = QListWidgetItem("Geen andere vensters gevonden.")
+            placeholder = QListWidgetItem(t("windows.none"))
             placeholder.setFlags(Qt.ItemFlag.NoItemFlags)
             self.window_list.addItem(placeholder)
 
@@ -2007,10 +2018,10 @@ class DesktopWindow(QWidget):
         self.pin_button.setEnabled(has_window)
         self.unpin_button.setEnabled(has_window)
         if desktop is not None:
-            label = desktop.name or f"desktop {desktop.number}"
-            self.move_button.setText(f"Naar {label}")
+            label = desktop.name or t("desktop.fallback_lower", number=desktop.number)
+            self.move_button.setText(t("main.move_to", name=label))
         else:
-            self.move_button.setText("Naar desktop")
+            self.move_button.setText(t("main.move"))
 
     def _on_ensure_clicked(self) -> None:
         names = self._layout_names()
@@ -2020,27 +2031,27 @@ class DesktopWindow(QWidget):
             self._manager.ensure_layout(names)
             return self._snapshot()
 
-        self._append_log("Werkopstelling zetten…")
+        self._append_log(t("log.layout_start"))
         self._run_task(work, self._after_ensure)
 
     def _after_ensure(self, snapshot: object) -> None:
-        self._append_log("Werkopstelling gezet (alleen ontbrekende namen aangemaakt).")
+        self._append_log(t("log.layout_done"))
         self._apply_snapshot(snapshot)
 
     def _on_new_clicked(self) -> None:
-        name, accepted = QInputDialog.getText(self, "Nieuwe desktop", "Naam:")
+        name, accepted = QInputDialog.getText(self, t("new.title"), t("new.name"))
         name = name.strip()
         if not accepted or not name:
             return
         if any(desktop.name == name for desktop in self._desktops):
-            self._append_log(f"Desktop {name} bestaat al.")
+            self._append_log(t("new.exists", name=name))
             return
 
         def work() -> tuple[list[Desktop], list[WindowInfo]]:
             self._manager.create_named(name)
             return self._snapshot()
 
-        self._append_log(f"Desktop aanmaken: {name}")
+        self._append_log(t("log.create", name=name))
         self._run_task(work, self._apply_snapshot)
 
     def _switch_desktop(self, desktop: Desktop) -> None:
@@ -2048,12 +2059,12 @@ class DesktopWindow(QWidget):
             self._manager.switch_desktop(desktop)
             return self._snapshot()
 
-        self._append_log(f"Springen naar {desktop.name or desktop.number}")
+        self._append_log(t("desktop.switch_to", name=desktop.name or desktop.number))
         self._run_task(work, self._apply_snapshot)
 
     def _rename_desktop(self, desktop: Desktop) -> None:
         name, accepted = QInputDialog.getText(
-            self, "Desktop hernoemen", "Nieuwe naam:", text=desktop.name
+            self, t("rename.title"), t("rename.name"), text=desktop.name
         )
         name = name.strip()
         if not accepted or not name or name == desktop.name:
@@ -2063,7 +2074,7 @@ class DesktopWindow(QWidget):
             self._manager.rename_desktop(desktop, name)
             return self._snapshot()
 
-        self._append_log(f"Hernoemen {desktop.name} → {name}")
+        self._append_log(t("log.rename", old=desktop.name, new=name))
         self._run_task(work, self._apply_snapshot)
 
     def _remove_desktop(self, desktop: Desktop) -> None:
@@ -2075,17 +2086,16 @@ class DesktopWindow(QWidget):
         match = next((item for item in known if item.number == desktop.number), None)
         if match is None or match.name != desktop.name:
             self._append_log(
-                f"{desktop.name or desktop.number} niet verwijderd: de lijst klopt niet meer."
+                t("remove.changed", name=desktop.name or desktop.number)
             )
             self.refresh()
             return
         guid = order[desktop.number]
         answer = QMessageBox.question(
             self,
-            "Desktop verwijderen",
+            t("remove.title"),
             (
-                f"Vensters op {desktop.name or desktop.number} schuiven "
-                "naar de desktop links. Doorgaan?"
+                t("remove.question", name=desktop.name or desktop.number)
             ),
         )
         if answer != QMessageBox.StandardButton.Yes:
@@ -2094,11 +2104,11 @@ class DesktopWindow(QWidget):
         def work() -> tuple[list[Desktop], list[WindowInfo]]:
             if self._manager.remove_desktops([guid], spare_current=False):
                 raise VirtualDesktopError(
-                    f"{desktop.name or desktop.number} is niet verwijderd."
+                    t("remove.failed", name=desktop.name or desktop.number)
                 )
             return self._snapshot()
 
-        self._append_log(f"Verwijderen {desktop.name or desktop.number}")
+        self._append_log(t("log.remove", name=desktop.name or desktop.number))
         self._run_task(work, self._apply_snapshot)
 
     def _on_move_clicked(self) -> None:
@@ -2134,9 +2144,9 @@ class DesktopWindow(QWidget):
 
     def _open_bundle_dialog(self, result: object) -> None:
         windows, names, desktops = result  # type: ignore[misc]
-        self.summary_label.setText(f"{len(windows)} vensters om uit te kiezen")
+        self.summary_label.setText(t("bundle.counts", count=len(windows)))
         current = next((item for item in desktops if item.visible), None)
-        self._set_chip(current.name if current else "geen desktop", warn=not current)
+        self._set_chip(current.name if current else t("chip.no_desktop"), warn=not current)
         dialog = BundleDialog(
             windows, names, [item.name for item in desktops], parent=self
         )
@@ -2153,7 +2163,7 @@ class DesktopWindow(QWidget):
         worker.start()
 
     def _on_preview_failed(self, message: str) -> None:
-        self._append_log(f"Previews niet volledig: {message}")
+        self._append_log(t("log.previews_failed", message=message))
 
     def _stop_previews(self) -> None:
         worker, self._preview_worker = self._preview_worker, None
@@ -2183,13 +2193,13 @@ class DesktopWindow(QWidget):
             failed, snapshot = result  # type: ignore[misc]
             self._apply_snapshot(snapshot)
             moved = len(handles) - len(failed)
-            self._append_log(f"{moved} van {len(handles)} vensters → {name}")
+            self._append_log(t("bundle.log.done", moved=moved, total=len(handles), name=name))
             for hwnd in failed:
-                self._append_log(f"FOUT: niet verplaatst: {titles.get(hwnd, hwnd)}")
+                self._append_log(t("bundle.log.failed", title=titles.get(hwnd, hwnd)))
             if failed:
-                self._set_chip("niet alles verplaatst", warn=True)
+                self._set_chip(t("chip.not_all_moved"), warn=True)
 
-        self._append_log(f"Bundelen naar {name}: {len(handles)} vensters")
+        self._append_log(t("bundle.log.start", name=name, count=len(handles)))
         self._run_task(work, done)
 
     def _on_gather_clicked(self) -> None:
@@ -2197,7 +2207,7 @@ class DesktopWindow(QWidget):
             return
         monitors = screens.list_monitors()
         if not monitors:
-            self._append_log("FOUT: geen beeldscherm gevonden om op te verzamelen.")
+            self._append_log(t("gather.log.no_screen"))
             return
         here = screens.monitor_of_window(int(self.winId()))
         default = screens.default_monitor_index(monitors, here)
@@ -2255,7 +2265,7 @@ class DesktopWindow(QWidget):
                 int(self.winId()), target, screens.list_monitors()
             )
             if own not in (screens.MOVED, screens.ALREADY):
-                self._append_log(f"FOUT: dit venster niet naar het scherm ({own})")
+                self._append_log(t("gather.log.own_window", reason=own))
             if (
                 result.desktop_failed
                 or result.screen_failed
@@ -2263,15 +2273,17 @@ class DesktopWindow(QWidget):
                 or result.close_skipped
             ):
                 self._set_chip(
-                    "niet alles verplaatst", warn=True, detail=gather.explanation(result)
+                    t("chip.not_all_moved"), warn=True, detail=gather.explanation(result)
                 )
             if closable:
                 self._open_cleanup_dialog(closable)
 
         short = label.split(" · ")[0]
-        extra = " en lege desktops sluiten" if close_empty else ""
-        self._append_log(f"Alles verzamelen op {short}{extra}")
-        self._run_task(work, done, busy_text="Vensters verzamelen…")
+        if close_empty:
+            self._append_log(t("gather.log.start_close", screen=short))
+        else:
+            self._append_log(t("gather.log.start", screen=short))
+        self._run_task(work, done, busy_text=t("gather.busy"))
 
     def _closable(self) -> list[cleanup.ClosableWindow]:
         """Draait in de achtergrondthread: wat mag de app aanbieden om te sluiten?"""
@@ -2317,24 +2329,22 @@ class DesktopWindow(QWidget):
             still_open, snapshot = result  # type: ignore[misc]
             self._apply_snapshot(snapshot)
             closed = len(handles) - len(still_open)
-            self._append_log(f"Opruimen: {closed} van {len(handles)} vensters dicht")
+            self._append_log(t("cleanup.log.done", closed=closed, total=len(handles)))
             for hwnd in still_open:
-                self._append_log(f"Nog open (vraagt misschien om op te slaan): {titles[hwnd]}")
+                self._append_log(t("cleanup.log.still_open", title=titles[hwnd]))
             if still_open:
                 self._set_chip(
-                    "niet alles dicht",
+                    t("chip.not_all_closed"),
                     warn=True,
-                    detail=(
-                        "Deze vensters staan nog open: "
-                        + ", ".join(titles[hwnd] for hwnd in still_open)
-                        + ".\n\nMeestal vraagt het programma of je wilt opslaan. "
-                        "Kijk in het venster zelf. Er wordt nooit iets hard afgesloten."
+                    detail=t(
+                        "cleanup.still_open",
+                        titles=", ".join(titles[hwnd] for hwnd in still_open),
                     ),
                 )
 
         for hwnd in handles:
-            self._append_log(f"Sluiten (zoals het kruisje): {titles[hwnd]}")
-        self._run_task(work, done, busy_text="Vensters sluiten…")
+            self._append_log(t("cleanup.log.closing", title=titles[hwnd]))
+        self._run_task(work, done, busy_text=t("cleanup.busy"))
 
     def _on_pin_clicked(self) -> None:
         window = self._selected_window()
@@ -2345,7 +2355,7 @@ class DesktopWindow(QWidget):
             self._manager.pin_window(window.hwnd)
             return self._snapshot()
 
-        self._append_log(f"Vastpinnen: {window.title}")
+        self._append_log(t("log.pin", title=window.title))
         self._run_task(work, self._apply_snapshot)
 
     def _on_unpin_clicked(self) -> None:
@@ -2357,17 +2367,17 @@ class DesktopWindow(QWidget):
             self._manager.unpin_window(window.hwnd)
             return self._snapshot()
 
-        self._append_log(f"Losmaken: {window.title}")
+        self._append_log(t("log.unpin", title=window.title))
         self._run_task(work, self._apply_snapshot)
 
     def _on_failed(self, message: str) -> None:
         lowered = message.lower()
         if "virtualdesktop" in lowered or "module" in lowered:
-            self._set_chip("module ontbreekt", warn=True)
+            self._set_chip(t("chip.no_module"), warn=True)
         else:
-            self._set_chip("fout", warn=True)
-        self._append_log(f"FOUT: {message}")
-        self.summary_label.setText("De laatste actie is afgebroken.")
+            self._set_chip(t("chip.error"), warn=True)
+        self._append_log(t("log.error", message=message))
+        self.summary_label.setText(t("main.aborted"))
 
     # ------------------------------------------------------------ geheugen
 
@@ -2413,7 +2423,7 @@ class DesktopWindow(QWidget):
         self._memory_guids = [guid.upper() for guid in order]
         self._memory = report
         names = {
-            guid: (desktop.name or f"Desktop {desktop.number + 1}")
+            guid: (desktop.name or t("desktop.fallback", number=desktop.number + 1))
             for guid, desktop in zip(self._memory_guids, self._desktops)
         }
         shared = format_shared(report, names)
@@ -2426,12 +2436,12 @@ class DesktopWindow(QWidget):
         self._memory_worker = None
         self._memory = None
         self.shared_memory_label.hide()
-        self._append_log(f"Geheugen per desktop niet gemeten: {message}")
+        self._append_log(t("log.memory_failed", message=message))
 
     # ------------------------------------------------------------ parkeren
 
     def _on_park_clicked(self, desktop: Desktop) -> None:
-        label = desktop.name or f"Desktop {desktop.number + 1}"
+        label = desktop.name or t("desktop.fallback", number=desktop.number + 1)
 
         def work() -> tuple[str, list[ParkCandidate]]:
             from activity_capture import desktop_order
@@ -2439,13 +2449,13 @@ class DesktopWindow(QWidget):
 
             order = desktop_order()
             if not 0 <= desktop.number < len(order):
-                raise VirtualDesktopError("Deze desktop staat niet meer in Windows.")
+                raise VirtualDesktopError(t("park.desktop_gone"))
             guid = order[desktop.number]
             return guid, collect_desktop(guid)
 
         def done(result: object) -> None:
             guid, candidates = result  # type: ignore[misc]
-            self.summary_label.setText(f"{len(candidates)} vensters op {label}")
+            self.summary_label.setText(t("park.counts", count=len(candidates), desktop=label))
             dialog = ParkDialog(
                 label, list(candidates), parent=self, memory=self._memory
             )
@@ -2456,7 +2466,7 @@ class DesktopWindow(QWidget):
             self._park_dialog = dialog
             dialog.open()
 
-        self._run_task(work, done, busy_text=f"Vensters op {label} ophalen…")
+        self._run_task(work, done, busy_text=t("park.busy_collect", desktop=label))
 
     def _on_park_dialog_closed(self, _result: int = 0) -> None:
         dialog, self._park_dialog = self._park_dialog, None
@@ -2479,18 +2489,18 @@ class DesktopWindow(QWidget):
             self._apply_snapshot(snapshot)
             closed = len(candidates) - len(outcome.still_open)
             self._append_log(
-                f"Geparkeerd: {label}, {closed} van {len(candidates)} vensters dicht"
+                t("park.log.done", desktop=label, closed=closed, total=len(candidates))
             )
-            self._append_log(f"Bewaard in {outcome.parked.path}")
+            self._append_log(t("park.log.saved", path=outcome.parked.path))
             for title in outcome.still_open:
                 self._append_log(
-                    f"Niet gesloten (vraagt allicht om op te slaan): {title}"
+                    t("park.log.still_open", title=title)
                 )
             if outcome.still_open:
-                self._set_chip("niet alles dicht", warn=True)
+                self._set_chip(t("chip.not_all_closed"), warn=True)
 
-        self._append_log(f"Parkeren: {label}, {len(candidates)} vensters")
-        self._run_task(work, done, busy_text=f"{label} parkeren…")
+        self._append_log(t("park.log.start", desktop=label, count=len(candidates)))
+        self._run_task(work, done, busy_text=t("park.busy", desktop=label))
 
     # ------------------------------------------------------------ terughalen
 
@@ -2508,7 +2518,7 @@ class DesktopWindow(QWidget):
 
     def _restore(self, parked: object) -> None:
         item: ParkedDesktop = parked  # type: ignore[assignment]
-        name = item.desktop_name or "Geparkeerd"
+        name = item.desktop_name or t("parked.fallback")
 
         def work() -> tuple[RestoreResult, tuple[list[Desktop], list[WindowInfo]]]:
             from parking import reopen_all
@@ -2531,14 +2541,14 @@ class DesktopWindow(QWidget):
             outcome, snapshot = result  # type: ignore[misc]
             self._apply_snapshot(snapshot)
             self._append_log(
-                f"Teruggehaald: {name}, {len(outcome.opened)} vensters geopend"
+                t("restore.log.done", name=name, count=len(outcome.opened))
             )
             for line in outcome.failed:
-                self._append_log(f"FOUT: niet geopend: {line}")
+                self._append_log(t("restore.log.failed", line=line))
             self._show_restore_dialog(outcome)
 
-        self._append_log(f"Terughalen: {name}")
-        self._run_task(work, done, busy_text=f"{name} terughalen…")
+        self._append_log(t("restore.log.start", name=name))
+        self._run_task(work, done, busy_text=t("restore.busy", name=name))
 
     def _show_restore_dialog(self, outcome: RestoreResult) -> None:
         dialog = RestoreDialog(outcome)
@@ -2564,10 +2574,10 @@ class DesktopWindow(QWidget):
         if hook.start():
             self._caption_hook = hook
             self._append_log(
-                "Rechterklik op Maximaliseren / Vorig formaat om een venster te verplaatsen."
+                t("log.caption_on")
             )
         else:
-            self._append_log("Rechterklik op titelknoppen is hier niet beschikbaar.")
+            self._append_log(t("log.caption_off"))
 
     def _stop_caption_hook(self) -> None:
         if self._move_popup is not None:
@@ -2583,7 +2593,7 @@ class DesktopWindow(QWidget):
         QTimer.singleShot(0, lambda h=hwnd, px=x, py=y: self._show_move_menu(h, px, py))
 
     def _show_move_menu(self, hwnd: int, x: int, y: int) -> None:
-        title = window_title(hwnd) or "dit venster"
+        title = window_title(hwnd) or t("move.this_window")
         if self._move_popup is not None:
             self._move_popup.close()
             self._move_popup.deleteLater()
@@ -2659,13 +2669,13 @@ class DesktopWindow(QWidget):
             target = desktop_with_name(desktops, name)
             if target is None:
                 raise VirtualDesktopError(
-                    f"Desktop {name} niet gevonden na aanmaken."
+                    t("new.not_found", name=name)
                 )
             self._manager.move_window(hwnd, target)
             return self._snapshot()
 
         title = window_title(hwnd) or str(hwnd)
-        self._append_log(f"Desktop aanmaken: {name}")
+        self._append_log(t("log.create", name=name))
         self._append_log(f"{title} → {name}")
         self._run_task(work, self._apply_snapshot)
 
@@ -2681,10 +2691,10 @@ class DesktopWindow(QWidget):
     def _setup_tray(self) -> None:
         if not QSystemTrayIcon.isSystemTrayAvailable():
             self.tray_button.setEnabled(False)
-            self.tray_button.setToolTip("Systeemvak is hier niet beschikbaar.")
+            self.tray_button.setToolTip(t("tray.unavailable"))
             return
         self._tray = QSystemTrayIcon(_tray_icon(), self)
-        self._tray.setToolTip("Virtuele desktops")
+        self._tray.setToolTip(t("app.name"))
         self._tray.activated.connect(self._on_tray_activated)
         self._tray.show()
         self._rebuild_tray_menu()
@@ -2769,7 +2779,7 @@ class DesktopWindow(QWidget):
             try:
                 times = (snapshot or opruimen.cpu_snapshot)()
             except Exception as error:  # noqa: BLE001 — meten mag niets breken
-                self._append_log(f"CPU niet gemeten: {error}")
+                self._append_log(t("log.cpu_failed", error=error))
                 return
             self._cpu_snapshot = (tick, times)
             return
@@ -2800,12 +2810,12 @@ class DesktopWindow(QWidget):
             record["soort"] = "druk"
             opruimen.append_log(record)
             self._append_log(
-                f"Geheugen {survey.percent:.0f} %: niets gevonden om voor te stellen."
+                t("question.log.nothing", percent=survey.percent)
             )
             return
         opruimen.append_log(record)
         self._append_log(
-            f"Geheugen {survey.percent:.0f} %: {len(survey.candidates)} voorstel(len)."
+            t("question.log.found", percent=survey.percent, count=len(survey.candidates))
         )
         self._show_memory_question(survey)
 
@@ -2813,7 +2823,7 @@ class DesktopWindow(QWidget):
         self._memory_question_worker = None
         # Niet elke minuut opnieuw proberen.
         self._memory_question_last = datetime.now().astimezone()
-        self._append_log(f"Geheugendruk niet onderzocht: {message}")
+        self._append_log(t("question.log.failed", message=message))
 
     def _show_memory_question(self, survey: Survey) -> None:
         if self._memory_question is not None:
@@ -2830,7 +2840,9 @@ class DesktopWindow(QWidget):
         item: Candidate = candidate  # type: ignore[assignment]
         moment = datetime.now().astimezone()
         opruimen.append_log(opruimen.answer_record(moment, item, choice))
-        self._append_log(f"Mag dit dicht? {item.label}: {choice}")
+        self._append_log(
+            t("question.log.answer", label=item.label, choice=choice_text(choice))
+        )
         if choice == opruimen.PARK:
             self._park_from_question(item)
         elif choice == opruimen.CLOSE:
@@ -2850,7 +2862,7 @@ class DesktopWindow(QWidget):
 
         order = [guid.upper() for guid in desktop_order()]
         if item.guid not in order:
-            self._append_log(f"{item.label} staat niet meer in Windows.")
+            self._append_log(t("question.log.gone", label=item.label))
             return
         self._restore_from_tray()
         self._on_park_clicked(
@@ -2862,7 +2874,10 @@ class DesktopWindow(QWidget):
         from parking import show_window
 
         shown = (show or show_window)(dict(zip(item.hwnds, item.owners, strict=True)))
-        self._append_log(f"{item.label} {'getoond' if shown else 'niet getoond'}.")
+        if shown:
+            self._append_log(t("question.log.shown", label=item.label))
+        else:
+            self._append_log(t("question.log.not_shown", label=item.label))
         if not shown and self._memory_question is not None:
             self._memory_question.mark_not_shown(item)
 
@@ -2881,15 +2896,18 @@ class DesktopWindow(QWidget):
             )
             if still_open:
                 self._append_log(
-                    f"{item.label}: {still_open} venster(s) bleven open"
-                    " (vraagt allicht om op te slaan)."
+                    t("question.log.still_open", label=item.label, count=still_open)
                 )
             else:
-                self._append_log(f"{item.label} gesloten.")
+                self._append_log(t("question.log.closed", label=item.label))
 
         worker.finished_ok.connect(done)
         worker.failed.connect(
-            lambda message: self._append_log(f"{item.label} niet gesloten: {message}")
+            lambda message: self._append_log(t(
+                "question.log.not_closed",
+                label=item.label,
+                message=message,
+            ))
         )
         worker.start()
 
@@ -2945,9 +2963,9 @@ class DesktopWindow(QWidget):
         if self._selected_number not in numbers:
             self._selected_number = current.number if current else None
         if current:
-            self._set_chip(current.name or f"Desktop {current.number}")
+            self._set_chip(current.name or t("desktop.fallback", number=current.number))
         elif not self._desktops:
-            self._set_chip("geen desktop", warn=True)
+            self._set_chip(t("chip.no_desktop"), warn=True)
         self._render_desktops()
         self._rebuild_tray_menu()
         self._sync_window_actions()
@@ -3012,7 +3030,7 @@ class DesktopWindow(QWidget):
     def _sync_switcher_toggle(self) -> None:
         visible = self._switcher is not None and self._switcher.isVisible()
         self.switcher_button.setText(
-            "Switcher verbergen" if visible else "Switcher tonen"
+            t("switcher.hide") if visible else t("switcher.show")
         )
         self._rebuild_tray_menu()
 
@@ -3031,7 +3049,7 @@ class DesktopWindow(QWidget):
         try:
             save_switcher_position(origin[0], origin[1], self._config_path)
         except OSError as error:
-            self._append_log(f"Switcherpositie niet opgeslagen: {error}")
+            self._append_log(t("switcher.log.not_saved", error=error))
 
     def _pin_switcher(self) -> None:
         if self._switcher is None or not self._switcher.isVisible():
@@ -3064,7 +3082,7 @@ class DesktopWindow(QWidget):
         self._switcher_pinned_hwnd = int(hwnd)  # type: ignore[arg-type]
         self._switcher_pin_worker = None
         if first:
-            self._append_log("Switcher vastgepind op alle desktops.")
+            self._append_log(t("switcher.log.pinned"))
 
     def _on_switcher_pin_failed(self, message: str) -> None:
         worker = self._switcher_pin_worker
@@ -3078,9 +3096,9 @@ class DesktopWindow(QWidget):
             # verhongert de gebruikersacties, dus onthouden we het handle.
             self._switcher_unpinnable.add(hwnd)
         if first:
-            self._append_log(f"Switcher vastpinnen mislukt: {message}")
+            self._append_log(t("switcher.log.pin_failed", message=message))
             self._append_log(
-                "De switcher blijft op de huidige desktop; dit wordt niet opnieuw geprobeerd."
+                t("switcher.log.stays")
             )
 
     def _stop_switcher(self) -> None:
@@ -3140,8 +3158,7 @@ class DesktopWindow(QWidget):
             try:
                 if worker.isRunning() and not worker.wait(remaining):
                     self._append_log(
-                        "Afsluiten: een achtergrondtaak liep nog na "
-                        f"{budget_ms // 1000} s."
+                        t("log.worker_busy", seconds=budget_ms // 1000)
                     )
             except RuntimeError:
                 pass
@@ -3151,15 +3168,15 @@ class DesktopWindow(QWidget):
             return
         menu = QMenu(self)
         # Grijs en niet aanklikbaar: enkel om te zien welke build er draait.
-        version_action = QAction(f"Versie {version_label()}", self)
+        version_action = QAction(t("tray.version", version=version_label()), self)
         version_action.setEnabled(False)
         menu.addAction(version_action)
         menu.addSeparator()
-        show_action = QAction("Tonen", self)
+        show_action = QAction(t("tray.show"), self)
         show_action.triggered.connect(self._restore_from_tray)
         menu.addAction(show_action)
         if self._switcher is not None:
-            switcher_action = QAction("Switcher tonen/verbergen", self)
+            switcher_action = QAction(t("tray.switcher"), self)
             switcher_action.setCheckable(True)
             switcher_action.setChecked(self._switcher.isVisible())
             switcher_action.triggered.connect(self._toggle_switcher)
@@ -3167,17 +3184,17 @@ class DesktopWindow(QWidget):
         if self._desktops:
             menu.addSeparator()
             for desktop in self._desktops:
-                label = desktop.name or f"Desktop {desktop.number}"
+                label = desktop.name or t("desktop.fallback", number=desktop.number)
                 action = QAction(label, self)
                 action.setCheckable(True)
                 action.setChecked(desktop.visible)
                 action.triggered.connect(bind_desktop(self._switch_desktop, desktop))
                 menu.addAction(action)
         menu.addSeparator()
-        ensure_action = QAction("Werkopstelling zetten", self)
+        ensure_action = QAction(t("layout.apply"), self)
         ensure_action.triggered.connect(self._on_ensure_clicked)
         menu.addAction(ensure_action)
-        quit_action = QAction("Afsluiten", self)
+        quit_action = QAction(t("tray.quit"), self)
         quit_action.triggered.connect(self._quit_from_tray)
         menu.addAction(quit_action)
         self._tray.setContextMenu(menu)
@@ -3191,8 +3208,8 @@ class DesktopWindow(QWidget):
             return
         self.hide()
         self._tray.showMessage(
-            "Virtuele desktops",
-            "Draait verder in het systeemvak.",
+            t("app.name"),
+            t("tray.running"),
             QSystemTrayIcon.MessageIcon.Information,
             2500,
         )
@@ -3240,16 +3257,14 @@ SECOND_START_POLL_MS = 250
 def warn_not_responding() -> None:
     QMessageBox.warning(
         None,
-        "Virtuele desktops",
-        "Virtuele desktops draait al, maar reageert niet.\n\n"
-        "Klik met rechts op het icoon naast de klok en kies Afsluiten. "
-        "Start de app daarna opnieuw.",
+        t("app.name"),
+        t("app.not_responding"),
     )
 
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Virtuele desktops")
+    app.setApplicationName(t("app.name"))
     app.setQuitOnLastWindowClosed(False)
     apply_light_palette(app)
     instance = SingleInstance()
@@ -3264,7 +3279,7 @@ def main() -> int:
     def show_when_asked() -> None:
         if instance.show_requested():
             window._restore_from_tray()
-            window._append_log("De app draaide al: dit venster komt naar voren.")
+            window._append_log(t("log.second_start"))
 
     # Geen QWinEventNotifier: PySide6 6.11 neemt een Windows-handvat niet aan.
     second_start = QTimer()
