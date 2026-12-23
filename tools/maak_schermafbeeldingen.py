@@ -2,6 +2,8 @@
 
     python tools/maak_schermafbeeldingen.py
 
+Eén reeks per taal, in docs/images/<taal>.
+
 Alles draait buiten beeld (offscreen) en met een eigen, tijdelijke APPDATA. De
 metingen van echte vensters, desktops en geheugen staan uit: er kan dus niets
 van je eigen scherm in de beelden belanden. Opnieuw draaien na een wijziging aan
@@ -11,16 +13,23 @@ de vensters is genoeg om de README bij te werken.
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOEL = ROOT / "docs" / "beelden"
+BEELDEN = ROOT / "docs" / "images"
+TALEN = ("en", "nl")
+# De app kiest haar taal bij het laden, dus elke taal krijgt een eigen proces.
+TAAL = sys.argv[1] if len(sys.argv) > 1 else "en"
+if TAAL not in TALEN:
+    sys.exit(f"onbekende taal: {TAAL}")
 
 # Vóór het laden van PySide6. Schaal 2 geeft scherpe tekst op elk scherm.
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["VIRTUAL_DESKTOPS_LANGUAGE"] = TAAL
 os.environ["QT_SCALE_FACTOR"] = "2"
 os.environ.setdefault("QT_QPA_FONTDIR", str(Path(os.environ["WINDIR"]) / "Fonts"))
 sys.path.insert(0, str(ROOT))
@@ -33,24 +42,42 @@ from opruimen import Candidate, Survey
 from parking import ParkCandidate
 from parking_store import ParkedWindow, Reopen
 from process_info import MemoryReport
+from texts import t
 from virtual_desktops import APP_VERSION, Desktop, WindowInfo
 
 GB = 1024**3
 NU = datetime(2026, 1, 15, 14, 0, tzinfo=timezone(timedelta(hours=1)))
+NAMEN = {
+    "nl": {
+        "desktops": ("Verbouwing keuken", "Moestuin", "Reis Portugal", "Boekhouding"),
+        "chrome": "Keukenkasten vergelijken",
+        "excel": "Budget keuken.xlsx",
+        "word": "Vragen aan de aannemer.docx",
+        "code": "plattegrond",
+        "notepad": "maten.txt",
+        "opstelling": ("Allerlei", "Verbouwing keuken", "Boekhouding", "Mail"),
+        "zin": "Offertes vergelijken, daarna de aannemer bellen.",
+    },
+    "en": {
+        "desktops": ("Kitchen renovation", "Vegetable garden", "Trip to Portugal", "Bookkeeping"),
+        "chrome": "Compare kitchen cabinets",
+        "excel": "Kitchen budget.xlsx",
+        "word": "Contractor questions.docx",
+        "code": "floor-plan",
+        "notepad": "measurements.txt",
+        "opstelling": ("General", "Kitchen renovation", "Bookkeeping", "Mail"),
+        "zin": "Compare the quotes, then call the contractor.",
+    },
+}[TAAL]
 GUIDS = [f"{{AAAAAAAA-0000-0000-0000-00000000000{n}}}" for n in range(1, 5)]
 
-DESKTOPS = [
-    Desktop(0, "Verbouwing keuken", True),
-    Desktop(1, "Moestuin", False),
-    Desktop(2, "Reis Portugal", False),
-    Desktop(3, "Boekhouding", False),
-]
+DESKTOPS = [Desktop(nr, naam, nr == 0) for nr, naam in enumerate(NAMEN["desktops"])]
 VENSTERS = [
-    WindowInfo(10, "chrome", "Keukenkasten vergelijken - Google Chrome", 1),
-    WindowInfo(20, "EXCEL", "Budget keuken.xlsx - Excel", 2),
-    WindowInfo(30, "WINWORD", "Vragen aan de aannemer.docx - Word", 3),
-    WindowInfo(40, "Code", "plattegrond - Visual Studio Code", 4),
-    WindowInfo(50, "notepad++", "maten.txt - Notepad++", 5),
+    WindowInfo(10, "chrome", f"{NAMEN['chrome']} - Google Chrome", 1),
+    WindowInfo(20, "EXCEL", f"{NAMEN['excel']} - Excel", 2),
+    WindowInfo(30, "WINWORD", f"{NAMEN['word']} - Word", 3),
+    WindowInfo(40, "Code", f"{NAMEN['code']} - Visual Studio Code", 4),
+    WindowInfo(50, "notepad++", f"{NAMEN['notepad']} - Notepad++", 5),
 ]
 GEHEUGEN = MemoryReport(
     per_desktop=dict(zip(GUIDS, (int(3.4 * GB), int(0.9 * GB), int(1.6 * GB), int(0.5 * GB)))),
@@ -62,7 +89,7 @@ GEHEUGEN = MemoryReport(
 def hoofdvenster(map_: Path) -> QWidget:
     venster = gui.DesktopWindow(config_path=map_ / "config.json")
     venster.layout_list.clear()
-    venster.layout_list.addItems(["Allerlei", "Verbouwing keuken", "Boekhouding", "Mail"])
+    venster.layout_list.addItems(list(NAMEN["opstelling"]))
     venster._sync_layout_chips()
     # Het geheugen eerst: zo wordt de lijst maar één keer getekend.
     venster._memory_guids = GUIDS
@@ -83,18 +110,18 @@ def parkeren() -> QWidget:
             reopen=Reopen(
                 command=("open", reopen) if reopen else (),
                 label=reopen or venster.title,
-                reason="" if reopen else "tabbladen open je zelf",
+                reason="" if reopen else t("reopen.browser"),
             ),
         )
         return ParkCandidate(venster.hwnd, bewaard, pid=venster.pid)
 
-    heropent = ("", "Budget keuken.xlsx", "Vragen aan de aannemer.docx", "plattegrond", "maten.txt")
+    heropent = ("", *(NAMEN[sleutel] for sleutel in ("excel", "word", "code", "notepad")))
     dialoog = gui.ParkDialog(
-        "Verbouwing keuken",
+        NAMEN["desktops"][0],
         [kandidaat(venster, naam) for venster, naam in zip(VENSTERS, heropent)],
         memory=GEHEUGEN,
     )
-    dialoog.note_edit.setText("Offertes vergelijken, daarna de aannemer bellen.")
+    dialoog.note_edit.setText(NAMEN["zin"])
     dialoog.resize(760, 440)
     return dialoog
 
@@ -106,7 +133,7 @@ def geheugenvraag() -> QWidget:
             used=28 * GB,
             limit=32 * GB,
             candidates=[
-                Candidate("desktop", "Reis Portugal", int(1.6 * GB), NU - timedelta(hours=5), guid=GUIDS[2]),
+                Candidate("desktop", NAMEN["desktops"][2], int(1.6 * GB), NU - timedelta(hours=5), guid=GUIDS[2]),
                 Candidate(
                     "app", "Outlook", int(1.2 * GB), NU - timedelta(hours=3),
                     exe="olk.exe", hwnds=(11,), owners=(5,),
@@ -119,7 +146,10 @@ def geheugenvraag() -> QWidget:
 
 
 def main() -> int:
-    DOEL.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) == 1:
+        return max(subprocess.call([sys.executable, __file__, taal]) for taal in TALEN)
+    doel = BEELDEN / TAAL
+    doel.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tijdelijk:
         os.environ["APPDATA"] = tijdelijk
         # Niets meten op deze computer.
@@ -130,19 +160,19 @@ def main() -> int:
         app.setFont(QFont("Segoe UI", 9))
         gui.apply_light_palette(app)
         beelden = {
-            "hoofdvenster": hoofdvenster(Path(tijdelijk)),
-            "parkeren": parkeren(),
-            "mag-dit-dicht": geheugenvraag(),
+            "main-window": hoofdvenster(Path(tijdelijk)),
+            "park": parkeren(),
+            "memory-question": geheugenvraag(),
         }
         for naam, venster in beelden.items():
             venster.show()
             app.processEvents()
-            pad = DOEL / f"{naam}.png"
+            pad = doel / f"{naam}.png"
             if not venster.grab().save(str(pad)):
                 print(f"niet bewaard: {pad}")
                 return 1
             print(pad.relative_to(ROOT))
-        beelden["hoofdvenster"]._teardown()
+        beelden["main-window"]._teardown()
     return 0
 
 

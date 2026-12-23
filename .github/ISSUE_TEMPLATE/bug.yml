@@ -1,0 +1,45 @@
+name: Bug report / Fout melden
+description: Something does not work as it should. Nederlands mag ook.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove names and window titles from everything you paste. This issue is public.
+
+        Haal namen en venstertitels weg uit alles wat je plakt. Dit issue is openbaar.
+  - type: textarea
+    id: wat
+    attributes:
+      label: What did you do, and what happened?
+      description: Wat deed je, en wat gebeurde er?
+    validations:
+      required: true
+  - type: textarea
+    id: verwacht
+    attributes:
+      label: What did you expect?
+      description: Wat had je verwacht?
+    validations:
+      required: true
+  - type: input
+    id: versie
+    attributes:
+      label: App version
+      description: At the top of the tray icon menu. / Staat bovenaan in het menu van het icoon naast de klok.
+      placeholder: 1.5.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Windows+R and type winver. / Druk op Windows+R en typ winver.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Part of app.log
+      description: In %APPDATA%\VirtualDesktopManager. Check it for names and titles first. / Kijk het eerst na op namen en titels.
+      render: text

@@ -1,67 +1,68 @@
-# Virtuele desktops
+# Virtual desktops
 
 [![tests](https://github.com/brechtparmentier/virtual-desktop-manager/actions/workflows/tests.yml/badge.svg)](https://github.com/brechtparmentier/virtual-desktop-manager/actions/workflows/tests.yml)
-[![licentie: GPL-3.0](https://img.shields.io/badge/licentie-GPL--3.0-1f7a63)](LICENSE)
+[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-1f7a63)](LICENSE)
 
-Eén desktop per project, en een project kunnen wegleggen zonder de draad kwijt te
-raken. Een kleine Windows-app bovenop de virtuele desktops van Windows zelf.
+Park a project, pick it up later. A small Windows app on top of Windows' own
+virtual desktops: one desktop per project, and a way to put a project aside
+without losing your place.
 
-*[Read this in English](README.en.md)*
+*[Lees dit in het Nederlands](README.nl.md)*
 
-![Het hoofdvenster met vier desktops, het geheugen per desktop en de vensters van de huidige desktop](docs/beelden/hoofdvenster.png)
+![The main window with four desktops, memory use per desktop and the windows on the current desktop](docs/images/en/main-window.png)
 
-## Wat je ermee doet
+## What you can do with it
 
-- **Parkeren.** Sluit een hele desktop en bewaar één zin over je volgende stap.
-  Later haal je hem terug, met de bestanden die vanzelf kunnen heropenen.
-- **Bundelen en verzamelen.** Zet losse vensters samen op een nieuwe desktop, of
-  haal alles naar één scherm.
-- **Geheugen zien.** Per desktop en per venster. Raakt het vol, dan vraagt de app
-  wat er dicht mag.
-- **Tijd per project.** De app onthoudt op welke desktop je werkte. Je ziet
-  achteraf waar je dag naartoe ging.
+- **Park.** Close a whole desktop and save one sentence about your next step.
+  Bring it back later, along with the files that can reopen on their own.
+- **Bundle and gather.** Put loose windows together on a new desktop, or bring
+  everything to one screen.
+- **See memory use.** Per desktop and per window. When memory runs low, the app
+  asks what can be closed.
+- **Time per project.** The app records which desktop you worked on, so you can
+  see where your day went.
 
-| Een desktop parkeren | Als het geheugen vol raakt |
+| Parking a desktop | When memory runs low |
 | --- | --- |
-| ![Het parkeerscherm: een zin over de volgende stap en de vensters die dichtgaan](docs/beelden/parkeren.png) | ![De vraag welke desktop of app dicht mag](docs/beelden/mag-dit-dicht.png) |
+| ![The parking screen: a sentence about the next step and the windows that will close](docs/images/en/park.png) | ![The question which desktop or app can be closed](docs/images/en/memory-question.png) |
 
-Er gaat nooit een venster dicht zonder jouw klik, en een programma wordt nooit
-hard gestopt. De beelden tonen verzonnen gegevens.
+No window ever closes without your click, and no program is ever killed. The
+screenshots show made-up data.
 
-## Goed om te weten voor je start
+The app is available in **English and Dutch**. It follows the language of Windows,
+and you can [choose the language yourself](docs/guide.md#language).
 
-De app houdt gegevens over je werk bij, **alleen op je eigen computer**. Zodra je
-ze start, schrijft ze elke minuut op welke desktop en in welk programma je werkt,
-met de titel van het venster. Dat staat altijd aan zolang de app draait. Ze
-verstuurt niets. Lees [Privacy](docs/privacy.md) voor wat er precies bewaard wordt
-en hoe je het wist.
+## Good to know before you start
 
-## Installeren
+The app keeps data about your work, **on your own computer only**. As soon as it
+runs, it writes down every minute which desktop and program you are using,
+including the window title. This is always on while the app runs. Nothing is sent
+anywhere. See [Privacy](docs/privacy.md) for what is stored and how to erase it.
 
-### Wat je nodig hebt
+## Install
 
-| Wat | Waarom |
+### What you need
+
+| What | Why |
 | --- | --- |
-| **Windows 11** | Hierop is de app getest. Op Windows 10 (versie 2004 of nieuwer) werkt ze mogelijk ook, maar dat is niet getest. Op een Mac of Linux werkt ze niet. |
-| **[Python 3.14](https://www.python.org/downloads/)** | De app is in Python geschreven, en Windows heeft dat niet standaard. Alle tests draaien op 3.14; oudere versies zijn niet getest. |
-| **De module VirtualDesktop** | Hiermee stuurt de app de desktops van Windows aan. Je installeert ze in stap 4. Na een grote Windows-update kan er een nieuwe versie van de module nodig zijn. |
+| **Windows 11** | This is what the app is tested on. Windows 10 (version 2004 or later) may work, but is untested. It does not run on macOS or Linux. |
+| **[Python 3.14](https://www.python.org/downloads/)** | The app is written in Python, which Windows does not include. All tests run on 3.14; older versions are untested. |
+| **The VirtualDesktop module** | The app uses it to control Windows' desktops. You install it in step 4. A major Windows update may require a newer version of the module. |
 
-Je hebt geen beheerdersrechten nodig voor de app en de module.
+The app and the module do not need administrator rights.
 
-**Er is nog geen kant-en-klare installer.** Daarom zet je de app nu zelf klaar met
-de stappen hieronder. Een installer om te downloaden is gepland; dan heb je geen
-Python meer nodig. Je kan er ook [zelf een bouwen](docs/installer-bouwen.md).
+**There is no ready-made installer yet**, so for now you set the app up yourself
+with the steps below. A downloadable installer is planned; you will not need Python
+then. You can also [build one yourself](docs/build-installer.md).
 
-### Stap voor stap
+### Step by step
 
-1. Klik bovenaan deze pagina op **Code** en dan op **Download ZIP**.
-2. Klik in de Verkenner met rechts op het ZIP-bestand en kies **Alles
-   uitpakken**.
-3. Open de uitgepakte map, tot je `README.md` en `requirements.txt` ziet staan.
-   Klik met rechts op een lege plek en kies **Openen in Terminal**. Je krijgt een
-   PowerShell-venster in die map.
-4. Plak deze regels één voor één. Vraagt PowerShell om bevestiging, antwoord dan
-   ja.
+1. At the top of this page, click **Code**, then **Download ZIP**.
+2. In File Explorer, right-click the ZIP file and choose **Extract All**.
+3. Open the extracted folder until you see `README.md` and `requirements.txt`.
+   Right-click an empty spot and choose **Open in Terminal**. A PowerShell window
+   opens in that folder.
+4. Paste these lines one by one. If PowerShell asks for confirmation, answer yes.
 
    ```text
    python -m venv .venv
@@ -69,58 +70,58 @@ Python meer nodig. Je kan er ook [zelf een bouwen](docs/installer-bouwen.md).
    Install-Module VirtualDesktop -Scope CurrentUser
    ```
 
-5. Kijk of het werkt. Je hoort de lijst van je desktops te zien:
+5. Check that it works. You should see a list of your desktops:
 
    ```text
    .venv\Scripts\python virtual_desktops.py --list
    ```
 
-6. Start de app:
+6. Start the app:
 
    ```text
    .venv\Scripts\pythonw virtual_desktops_gui.pyw
    ```
 
-Maak je een snelkoppeling, laat ze dan verwijzen naar
-`.venv\Scripts\pythonw.exe` met `virtual_desktops_gui.pyw` erachter, met de
-uitgepakte map als beginmap. Dubbelklikken op het `.pyw`-bestand gebruikt de
-Python van Windows zelf, en die kent de geïnstalleerde onderdelen niet.
+If you create a shortcut, point it to `.venv\Scripts\pythonw.exe` followed by
+`virtual_desktops_gui.pyw`, and start it in the extracted folder. Double-clicking
+the `.pyw` file uses the Python that Windows knows, which does not have the
+installed packages.
 
-Start de app niet op? Zie
-[Als de GUI niet opstart](docs/handleiding.md#als-de-gui-niet-opstart).
+Does the app not start? See
+[If the app does not start](docs/guide.md#if-the-app-does-not-start).
 
-## Meer lezen
+## Read more
 
-| Pagina | Waarover |
+| Page | About |
 | --- | --- |
-| [Handleiding](docs/handleiding.md) | elk onderdeel van de app |
-| [Tijdregistratie](docs/tijdregistratie.md) | hoe er gemeten wordt en hoe je een rapport maakt |
-| [Privacy](docs/privacy.md) | wat er op je computer bewaard wordt, en wissen |
-| [Installer bouwen](docs/installer-bouwen.md) | zelf een `.exe` en setup maken |
-| [Wijzigingen](CHANGELOG.md) | wat er per versie veranderde |
+| [Guide](docs/guide.md) | every part of the app |
+| [Time tracking](docs/time-tracking.md) | how time is recorded and how to make a report |
+| [Privacy](docs/privacy.md) | what is stored on your computer, and how to erase it |
+| [Build the installer](docs/build-installer.md) | make your own `.exe` and setup |
+| [Changelog](CHANGELOG.md) | what changed in each version |
 
-## Meewerken
+## Contributing
 
-Een fout gevonden of een idee? Open een
-[issue](https://github.com/brechtparmentier/virtual-desktop-manager/issues/new/choose).
-Wil je code voorstellen, lees dan eerst [CONTRIBUTING.md](CONTRIBUTING.md). Een
-veiligheidsprobleem meld je privé, zie [SECURITY.md](SECURITY.md).
+Found a bug or have an idea? Open an
+[issue](https://github.com/brechtparmentier/virtual-desktop-manager/issues/new/choose),
+in English or Dutch. Before you propose code, please read
+[CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, see
+[SECURITY.md](SECURITY.md).
 
-## Licentie
+## License
 
 Copyright (C) 2026 Brecht Parmentier
 
-Dit programma is vrije software onder de GNU General Public License, versie 3
-(GPL-3.0-only). Je mag het gebruiken, aanpassen en verspreiden. Verspreid je een
-aangepaste versie, dan geef je de broncode mee onder dezelfde licentie. Er is
-geen enkele garantie. De volledige tekst staat in [LICENSE](LICENSE).
+This program is free software under the GNU General Public License, version 3
+(GPL-3.0-only). You may use, change and share it. If you share a modified version,
+you must provide its source code under the same license. There is no warranty of
+any kind. The full text is in [LICENSE](LICENSE).
 
-De app gebruikt onderdelen met een eigen licentie, die hier niet meegeleverd
-worden:
+The app uses components with their own licenses, which are not included here:
 
 - [PySide6 / Qt for Python](https://doc.qt.io/qtforpython-6/): LGPL-3.0
-- [PSVirtualDesktop](https://github.com/MScholtes/PSVirtualDesktop) van Markus
+- [PSVirtualDesktop](https://github.com/MScholtes/PSVirtualDesktop) by Markus
   Scholtes: MIT
 
-Verspreid je zelf een installer, dan zit Qt daar wel in. Voeg dan ook de
-licentieteksten en de verwijzing naar de broncode van Qt toe.
+If you share an installer you built yourself, it does contain Qt. In that case,
+include the license texts and a reference to the Qt source code.

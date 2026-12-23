@@ -1,6 +1,8 @@
-## Wat verandert er, en waarom?
+## What changes, and why?
 
-## Hoe heb je het getest?
+## How did you test it?
 
-- [ ] `pytest` slaagt
-- [ ] `tools/controleer_prive.py` vindt niets
+- [ ] `pytest` passes
+- [ ] `tools/controleer_prive.py` finds nothing
+
+<!-- Nederlands mag ook. -->

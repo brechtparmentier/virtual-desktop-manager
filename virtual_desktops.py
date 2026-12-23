@@ -20,8 +20,8 @@ from typing import Callable, Protocol, Sequence
 
 from texts import t
 
-APP_VERSION = "1.4.0"
-DEFAULT_DESKTOP_NAMES = ["Allerlei", "SharePoint", "Classroom", "Mail"]
+APP_VERSION = "1.5.0"
+DEFAULT_DESKTOP_NAMES = [name.strip() for name in t("layout.defaults").split(",")]
 CONFIG_DIR_NAME = "VirtualDesktopManager"
 def build_sha() -> str:
     """De git-SHA die het bouwscript in deze build stempelde.
@@ -611,6 +611,16 @@ def load_switcher_position(path: Path | None = None) -> tuple[int, int] | None:
 def save_switcher_position(x: int, y: int, path: Path | None = None) -> Path:
     file_path = path or config_path()
     payload = pack_switcher_geometry(_read_config_dict(file_path), x, y)
+    return _write_config_dict(file_path, payload)
+
+
+def save_language(language: str, path: Path | None = None) -> Path:
+    """Onthoud de gekozen taal; leeg betekent: zoals Windows."""
+    file_path = path or config_path()
+    payload = _read_config_dict(file_path)
+    payload.pop("language", None)
+    if language:
+        payload["language"] = language
     return _write_config_dict(file_path, payload)
 
 

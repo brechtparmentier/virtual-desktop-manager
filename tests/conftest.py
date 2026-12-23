@@ -24,6 +24,8 @@ from qt_hulp import pomp_tot
 
 # Vóór het importeren van de testmodules, die PySide6 op moduleniveau laden.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# De tests verwachten Nederlandse teksten, ook op een Engelstalige Windows.
+os.environ["VIRTUAL_DESKTOPS_LANGUAGE"] = "nl"
 
 
 @pytest.fixture(autouse=True)

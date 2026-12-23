@@ -1,6 +1,8 @@
 # Handleiding
 
-Alles wat de app kan, per onderdeel. Installeren staat in de [README](../README.md#installeren).
+*[English](../guide.md)*
+
+Alles wat de app kan, per onderdeel. Installeren staat in de [README](../../README.nl.md#installeren).
 
 ## Starten
 
@@ -53,6 +55,14 @@ Elke start voegt onderaan een blok toe met een tijdstempel, zodat twee
 gelijktijdige instanties elkaars uitvoer niet afkappen. Boven 256 KB wordt het
 bestand weggegooid. Staan er enkel start-regels in, dan is er geen crash
 geweest.
+
+## Taal
+
+De app bestaat in het Nederlands en het Engels en volgt de taal van Windows. Staat
+Windows in een andere taal, dan is de app in het Engels.
+
+Zelf kiezen kan ook: klik met rechts op het icoon naast de klok en open **Taal
+(Language)**. De nieuwe taal geldt zodra je de app opnieuw start.
 
 ## Werkopstelling en systeemvak
 

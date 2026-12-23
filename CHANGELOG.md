@@ -1,25 +1,34 @@
-# Wijzigingen
+# Changelog
 
-De nieuwste versie staat bovenaan. Het laatste cijfer gaat omhoog bij een
-herstelling, het middelste bij iets nieuws.
+*[Nederlands](docs/nl/wijzigingen.md)*
 
-## 1.4.0 (23 december 2026)
+The newest version comes first. The last digit goes up for a fix, the middle one for
+something new.
 
-- Alle schermteksten staan in één bestand, `languages/nl.json`. Op het scherm
-  verandert er niets, maar de app is nu klaar om vertaald te worden.
+## 1.5.0 (23 December 2026)
 
-## 1.3.0 (23 december 2026)
+- The app is now available in English as well as Dutch. It follows the language of
+  Windows and uses English for every other language.
+- New **Language** menu under the icon next to the clock, to choose it yourself.
+- The documentation is now in English, with a Dutch version of the pages.
 
-Eerste versie in deze repo.
+## 1.4.0 (23 December 2026)
 
-- De vraag "Mag dit dicht?" toont de gewone naam van een programma, bv.
+- All interface texts are in one file, `languages/nl.json`. Nothing changes on
+  screen, but the app is now ready to be translated.
+
+## 1.3.0 (23 December 2026)
+
+First version in this repository.
+
+- The question "Can this be closed?" shows a program's normal name, such as
   "Outlook".
-- Nieuwe knop **Toon app** in die vraag: eerst kijken, dan pas kiezen.
+- New **Show app** button in that question: look first, then choose.
 
-## 1.2.0 (22 december 2026)
+## 1.2.0 (22 December 2026)
 
-- De app draait maar één keer tegelijk. Een tweede start haalt het open venster
-  naar voren.
-- Het bouwscript weigert een versienummer dat al gebruikt is.
+- Only one copy of the app runs at a time. A second start brings the open window to
+  the front.
+- The build script refuses a version number that was already used.
 
-Oudere versies zijn niet gepubliceerd.
+Older versions were not published.

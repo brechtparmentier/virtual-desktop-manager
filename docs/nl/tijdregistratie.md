@@ -1,5 +1,7 @@
 # Tijdregistratie
 
+*[English](../time-tracking.md)*
+
 Je desktops zijn je projectenlijst, dus meten waar je zit is meten waar je tijd
 naartoe gaat. Zolang de GUI draait (ook vanuit het systeemvak) schrijft ze elke
 minuut één regel weg:
