@@ -53,6 +53,11 @@ def controleer_tekst(tekst: str, woorden: tuple[str, ...] = ()) -> list[tuple[in
     return gevonden
 
 
+def is_binair(inhoud: bytes) -> bool:
+    """Zelfde vuistregel als git. In een PNG lijkt willekeur soms op een adres."""
+    return b"\0" in inhoud[:8000]
+
+
 def bestanden(root: Path) -> list[Path]:
     uit = subprocess.run(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
@@ -79,7 +84,10 @@ def main(argv: list[str] | None = None) -> int:
         if controleer_tekst(naam, woorden):
             print(f"{naam}: bestandsnaam")
             treffers += 1
-        tekst = pad.read_bytes().decode("utf-8", errors="ignore")
+        inhoud = pad.read_bytes()
+        if is_binair(inhoud):
+            continue
+        tekst = inhoud.decode("utf-8", errors="ignore")
         for nummer, soort in controleer_tekst(tekst, woorden):
             print(f"{naam}:{nummer}: {soort}")
             treffers += 1

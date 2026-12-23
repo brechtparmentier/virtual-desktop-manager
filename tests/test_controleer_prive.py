@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
-from controleer_prive import controleer_tekst  # noqa: E402
+from controleer_prive import controleer_tekst, is_binair  # noqa: E402
 
 # In stukken geschreven, anders vindt de controle dit bestand zelf.
 AT = "@"
@@ -36,3 +36,8 @@ def test_own_words_are_found_without_case() -> None:
     assert controleer_tekst("Dit is GEHEIMPROJECT", ("geheimproject",)) == [
         (1, "woord uit de eigen lijst")
     ]
+
+
+def test_an_image_is_skipped_but_text_is_not() -> None:
+    assert is_binair(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+    assert not is_binair("Privé en gewoon".encode("utf-8"))
