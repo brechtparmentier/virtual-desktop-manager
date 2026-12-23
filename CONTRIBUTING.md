@@ -1,18 +1,19 @@
-# Meewerken
+# Contributing
 
-Fijn dat je wil helpen. Nederlands en Engels zijn allebei goed.
-*Issues and pull requests in English are welcome too.*
+*[Nederlands](docs/nl/meewerken.md)*
 
-## Een fout melden of iets voorstellen
+Thank you for wanting to help. English and Dutch are both fine.
 
-Open een issue en vul het formulier in. Kijk een stuk uit `app.log` eerst na voor
-je het plakt: er staan titels van je vensters in. Een veiligheidsprobleem meld je
-privé, zie [SECURITY.md](SECURITY.md).
+## Report a bug or suggest something
 
-## Code voorstellen
+Open an issue and fill in the form. Check any part of `app.log` before you paste it:
+it contains the titles of your windows. Report security problems privately, see
+[SECURITY.md](SECURITY.md).
 
-1. Maak een fork en een branch.
-2. Installeer en test, op Windows:
+## Propose code
+
+1. Create a fork and a branch.
+2. Install and test, on Windows:
 
    ```text
    python -m venv .venv
@@ -21,46 +22,49 @@ privé, zie [SECURITY.md](SECURITY.md).
    .venv\Scripts\python tools\controleer_prive.py
    ```
 
-3. Verandert er iets aan een venster dat in de README staat, maak de beelden dan
-   opnieuw met `.venv\Scripts\python tools\maak_schermafbeeldingen.py`. Ze
-   bevatten alleen verzonnen gegevens.
-4. Zet een zin bij in [CHANGELOG.md](CHANGELOG.md) als een gebruiker het merkt.
-5. Open een pull request die één ding doet. Leg uit waarom het nodig is.
+   The last command checks for personal data.
 
-Is het een grote wijziging, open dan eerst een issue. Dan steek je er geen werk
-in dat misschien niet past.
+3. If you change a window that is shown in the README, make the screenshots again
+   with `.venv\Scripts\python tools\maak_schermafbeeldingen.py`. They contain only
+   made-up data.
+4. Add a sentence to [CHANGELOG.md](CHANGELOG.md) if users will notice the change.
+5. Open a pull request that does one thing, and explain why it is needed.
 
-## Teksten aanpassen of vertalen
+For a big change, please open an issue first, so you do not put work into something
+that may not fit.
 
-Alle schermteksten staan in `languages/nl.json`: links een vaste sleutel, rechts de
-tekst. Pas alleen de tekst rechts aan. Woorden tussen accolades, zoals `{name}`,
-vult de app zelf in en moeten blijven staan.
+The app started out in Dutch, so most code comments and test names are still Dutch.
+New ones may be in English. If you change a page that also exists in Dutch, you do
+not have to translate it: just mention it in the pull request.
 
-De app kent nu alleen Nederlands, en er is nog geen taalkeuze. Wil je een taal
-toevoegen, open dan eerst een issue. Een vertaling is een tweede bestand met
-dezelfde sleutels, bijvoorbeeld `languages/en.json`. De tests melden wat ontbreekt.
+## Change or translate the texts
 
-*All interface texts live in `languages/nl.json`. The app is Dutch only for now and
-has no language setting yet. Want to add a language? Please open an issue first.*
+All interface texts are in `languages/en.json` and `languages/nl.json`: a fixed key
+on the left, the text on the right. Only change the text on the right. The app fills
+in the words between braces, such as `{name}`, so leave those in place.
 
-## Twee vaste regels van de app
+To add a language, create another file with the same keys, for example
+`languages/fr.json`, and add the Windows language code to `WINDOWS_LANGUAGES` in
+`texts.py`. The tests report missing keys and forgotten `{name}` placeholders. Please
+only translate into a language you speak well.
 
-- Er gaat nooit een venster dicht zonder klik van de gebruiker.
-- Sluiten gebeurt met WM_CLOSE, zoals het kruisje. Een proces wordt nooit
-  hard gestopt.
+## Two fixed rules of the app
 
-## Persoonlijke gegevens
+- A window never closes without a click from the user.
+- Closing uses WM_CLOSE, just like clicking the X. A process is never killed.
 
-Gebruik verzonnen namen, titels en paden in tests en voorbeelden. De controle
-`tools/controleer_prive.py` draait bij elke pull request.
+## Personal data
 
-## Licentie
+Use made-up names, titles and paths in tests and examples. The check
+`tools/controleer_prive.py` runs on every pull request.
 
-Je bijdrage valt onder dezelfde licentie als het project, GPL-3.0. Je houdt
-het auteursrecht op je eigen code.
+## License
 
-## Wat je mag verwachten
+Your contribution is covered by the same license as the project, GPL-3.0. You keep
+the copyright on your own code.
 
-Dit is een project voor in de vrije tijd. Er is geen helpdesk, een antwoord kan
-even duren en niet elk voorstel wordt opgenomen.
-Iedereen houdt zich aan de [gedragscode](CODE_OF_CONDUCT.md).
+## What to expect
+
+This is a spare-time project. There is no help desk, a reply may take a while, and
+not every proposal is accepted. Everyone follows the
+[code of conduct](CODE_OF_CONDUCT.md).

@@ -1,5 +1,7 @@
 # Installer bouwen
 
+*[English](../build-installer.md)*
+
 Voor een losstaande installatie zonder Python op de doelmachine: PyInstaller
 bundelt de app tot een windowed `.exe` (dus zonder console, zonder respawn) en
 Inno Setup 6 verpakt die tot een setup.

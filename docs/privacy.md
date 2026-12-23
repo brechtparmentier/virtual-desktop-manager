@@ -1,24 +1,28 @@
 # Privacy
 
-De app verstuurt niets. Alles staat als leesbare tekst op je eigen computer, in
-`%APPDATA%\VirtualDesktopManager`. Op een computer van je werk of school kan die map
-wel mee gesynchroniseerd of bewaard worden door je beheerder.
+*[Nederlands](nl/privacy.md)*
 
-| Bestand | Wat erin staat | Hoe lang |
+The app sends nothing. Everything is stored as readable text on your own computer,
+in `%APPDATA%\VirtualDesktopManager`. On a computer from your work or school, your
+administrator may sync or back up that folder.
+
+Some file names are Dutch, because the app started out in Dutch.
+
+| File | What it contains | How long |
 | --- | --- | --- |
-| `activity\<datum>.jsonl` | elke minuut: desktop, programma, venstertitel (ingekort), hoe lang het stil was, geheugendruk | blijft staan |
-| `activity\opruim-<datum>.jsonl` | de vragen "mag dit dicht?" en je antwoorden | blijft staan |
-| `geparkeerd\*.json` | je zin, venstertitels, programma's, en het bestand of de map om te heropenen | blijft staan |
-| `app.log` | meldingen uit het logvenster, met venstertitels | begint opnieuw boven 512 KB |
-| `launch-error.log` | fouten bij het starten | begint opnieuw boven 256 KB |
-| `config.json` | je desktopnamen en de plaats van de balk | blijft staan |
+| `activity\<date>.jsonl` | every minute: desktop, program, window title (shortened), how long the computer was idle, memory pressure | kept |
+| `activity\opruim-<date>.jsonl` | the "Can this be closed?" questions and your answers | kept |
+| `geparkeerd\*.json` | parked desktops: your sentence, window titles, programs, and the file or folder to reopen | kept |
+| `app.log` | messages from the log panel, with window titles | starts over above 512 KB |
+| `launch-error.log` | errors while starting | starts over above 256 KB |
+| `config.json` | your desktop names, the position of the switcher and the language you chose | kept |
 
-Een opdrachtregel van een programma wordt niet bewaard, want daar kunnen
-wachtwoorden in staan. De app wist zelf geen metingen of geparkeerde desktops.
+A program's command line is not saved, because it can contain passwords. The app
+itself never deletes recorded activity or parked desktops.
 
-**Wissen.** Sluit de app via het systeemvak. Plak
-`%APPDATA%\VirtualDesktopManager` in de adresbalk van de Verkenner en verwijder
-wat je niet wil bewaren. De hele map wissen mag: de app maakt ze opnieuw aan. Je
-bent dan ook je geparkeerde desktops kwijt.
+**Erasing.** Quit the app from the system tray. Paste
+`%APPDATA%\VirtualDesktopManager` into the address bar of File Explorer and delete
+what you do not want to keep. You can delete the whole folder: the app creates it
+again. You then also lose your parked desktops.
 
-**Delen.** Kijk een logbestand altijd eerst na, en vervang namen en titels.
+**Sharing.** Always check a log file first, and replace names and titles.

@@ -64,6 +64,7 @@ from process_info import (
 from reopen_rules import looks_unsaved
 from app_log import append_line as append_log_line
 from single_instance import SHOWN, SILENT, SingleInstance
+import texts
 from texts import t
 from virtual_desktops import (
     Desktop,
@@ -78,6 +79,7 @@ from virtual_desktops import (
     load_switcher_position,
     parse_desktop_name,
     resolve_move_target_name,
+    save_language,
     save_layout_names,
     save_switcher_position,
     version_label,
@@ -3194,10 +3196,37 @@ class DesktopWindow(QWidget):
         ensure_action = QAction(t("layout.apply"), self)
         ensure_action.triggered.connect(self._on_ensure_clicked)
         menu.addAction(ensure_action)
+        menu.addMenu(self._language_menu(menu))
         quit_action = QAction(t("tray.quit"), self)
         quit_action.triggered.connect(self._quit_from_tray)
         menu.addAction(quit_action)
         self._tray.setContextMenu(menu)
+
+    def _language_menu(self, parent: QWidget) -> QMenu:
+        """Elke taal in haar eigen naam, zodat je de jouwe altijd herkent."""
+        menu = QMenu(t("language.title"), parent)
+        chosen = texts.saved_language()
+        choices = [("", t("language.auto"))]
+        choices += [
+            (code, texts.load(code)["language.name"]) for code in texts.available()
+        ]
+        for code, name in choices:
+            action = menu.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(code == chosen)
+            action.triggered.connect(
+                lambda _checked=False, value=code: self._set_language(value)
+            )
+        return menu
+
+    def _set_language(self, language: str) -> None:
+        try:
+            save_language(language, self._config_path)
+        except OSError as error:
+            self._append_log(t("log.error", message=error))
+            return
+        self._rebuild_tray_menu()
+        QMessageBox.information(self, t("language.title"), t("language.restart"))
 
     def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         if reason == QSystemTrayIcon.ActivationReason.Trigger:

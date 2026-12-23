@@ -14,7 +14,12 @@ import opruimen
 import texts
 from opruimen import Candidate
 from texts import t
-from virtual_desktops import default_desktop_name
+from virtual_desktops import (
+    default_desktop_name,
+    load_layout_names,
+    save_language,
+    save_layout_names,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 # Bouwgereedschap: die uitvoer ziet alleen wie de app bouwt.
@@ -85,6 +90,7 @@ def test_elke_sleutel_in_de_code_bestaat_en_krijgt_de_juiste_waarden():
 
 def test_geen_ongebruikte_teksten():
     used = {node.args[0].value for _where, node in calls_to_t()}
+    used.add("language.name")  # staat in het taalmenu, uit elk bestand apart
     assert set(texts.load("nl")) - used == set()
 
 
@@ -130,6 +136,48 @@ def test_geen_vaste_schermtekst_meer_in_de_code():
     assert not found, "\n".join(sorted(set(found)))
 
 
+def test_alle_talen_zijn_echt_vertaald():
+    """Een vergeten vertaling valt op als een lange tekst letterlijk gelijk is."""
+    dutch, english = texts.load("nl"), texts.load("en")
+    same = [k for k, v in dutch.items() if english[k] == v and len(v.split()) > 3]
+    assert same == []
+
+
+@pytest.mark.parametrize(
+    ("env", "saved", "windows", "expected"),
+    [
+        ("", "", "nl", "nl"),
+        ("", "", "en", "en"),
+        ("", "", "", "en"),  # bv. een Franse Windows
+        ("", "nl", "en", "nl"),
+        ("", "xx", "nl", "nl"),  # een taal die we niet hebben
+        ("en", "nl", "nl", "en"),
+    ],
+)
+def test_taalkeuze(monkeypatch, env, saved, windows, expected):
+    monkeypatch.setenv(texts.LANGUAGE_ENV, env)
+    monkeypatch.setattr(texts, "saved_language", lambda: saved)
+    monkeypatch.setattr(texts, "windows_language", lambda: windows)
+    assert texts.choose_language() == expected
+
+
+def test_gekozen_taal_wordt_onthouden_naast_de_andere_instellingen():
+    save_layout_names(["Werk"])
+    save_language("en")
+    assert texts.saved_language() == "en"
+    assert load_layout_names() == ["Werk"]
+    save_language("")
+    assert texts.saved_language() == ""
+
+
+def test_kapotte_instellingen_houden_de_start_niet_tegen(eigen_appdata):
+    folder = eigen_appdata / "VirtualDesktopManager"
+    folder.mkdir()
+    for inhoud in ("{", "[]", '{"language": 3}'):
+        (folder / "config.json").write_text(inhoud, encoding="utf-8")
+        assert texts.saved_language() == ""
+
+
 def test_accolades_in_een_titel_blijven_letterlijk():
     titel = "main.py {naam} {} - Editor"
     assert t("log.pin", title=titel) == f"Vastpinnen: {titel}"
@@ -168,3 +216,23 @@ def test_naam_van_een_naamloze_desktop_volgt_de_module_niet_de_taal(monkeypatch)
 def test_taalbestanden_gaan_mee_in_de_installatie():
     spec = (ROOT / "packaging" / "VirtueleDesktops.spec").read_text(encoding="utf-8")
     assert '"languages", "*.json"' in spec
+
+
+def test_taalmenu_toont_de_keuze_en_bewaart_ze(monkeypatch):
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from virtual_desktops_gui import DesktopWindow
+
+    _app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(QMessageBox, "information", lambda *_a: None)
+    window = DesktopWindow()
+
+    def chosen() -> list[str]:
+        menu = window._language_menu(window)
+        return [action.text() for action in menu.actions() if action.isChecked()]
+
+    names = [action.text() for action in window._language_menu(window).actions()]
+    assert names == ["Zoals Windows", "English", "Nederlands"]
+    assert chosen() == ["Zoals Windows"]
+    window._set_language("en")
+    assert chosen() == ["English"]

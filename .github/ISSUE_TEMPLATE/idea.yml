@@ -1,0 +1,18 @@
+name: Feature request / Idee voorstellen
+description: Something new, or something that could be better. Nederlands mag ook.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: probleem
+    attributes:
+      label: What problem would this solve?
+      description: Waar loop je tegenaan?
+    validations:
+      required: true
+  - type: textarea
+    id: voorstel
+    attributes:
+      label: What do you suggest?
+      description: Wat stel je voor?
+    validations:
+      required: true
