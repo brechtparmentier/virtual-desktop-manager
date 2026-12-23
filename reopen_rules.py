@@ -19,6 +19,7 @@ from pathlib import Path, PureWindowsPath
 from urllib.parse import unquote, urlparse
 
 from parking_store import Reopen
+from texts import t
 
 Exists = Callable[[str], bool]
 
@@ -263,18 +264,18 @@ def decide_reopen(
     """De kern: wat doen we met dit venster bij het terughalen?"""
     key = program_key(exe_path, process_name)
     if key in BROWSERS:
-        return Reopen(reason="Tabbladen kan ik niet terugzetten: open ze zelf.")
+        return Reopen(reason=t("reopen.browser"))
     if key in TERMINALS:
-        return Reopen(reason="Een terminal start ik niet opnieuw.")
+        return Reopen(reason=t("reopen.terminal"))
     if not exe_path:
-        return Reopen(reason="Programma onbekend.")
+        return Reopen(reason=t("reopen.unknown"))
 
     if key in EDITORS:
         window = match_editor_window(title, editor_candidates)
         if window is None:
-            return Reopen(reason=f"Map van dit {EDITORS[key]}-venster niet gevonden.")
+            return Reopen(reason=t("reopen.editor_folder", program=EDITORS[key]))
         if not window.remote and not exists(window.target):
-            return Reopen(reason=f"{window.target} bestaat niet meer.")
+            return Reopen(reason=t("reopen.gone", path=window.target))
         return Reopen(
             command=editor_command(exe_path, window),
             label=f"{EDITORS[key]}: {window.target}",
@@ -283,8 +284,8 @@ def decide_reopen(
     if key == "explorer":
         folder = explorer_folder(title)
         if folder and exists(folder):
-            return Reopen(command=(exe_path, folder), label=f"Verkenner: {folder}")
-        return Reopen(reason="Map niet uit de titel te halen.")
+            return Reopen(command=(exe_path, folder), label=t("reopen.explorer", folder=folder))
+        return Reopen(reason=t("reopen.explorer_folder"))
 
     path = None
     if key == "notepad++":
@@ -300,4 +301,4 @@ def decide_reopen(
     path = file_from_recent(title, recent_documents, exists)
     if path:
         return Reopen(command=(exe_path, path), label=path)
-    return Reopen(reason="Geen bestand gevonden om mee te openen.")
+    return Reopen(reason=t("reopen.no_file"))

@@ -14,15 +14,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from screens import ADMIN_REASON, ALREADY, MOVED, Monitor
+from texts import t
 from window_preview import OpenWindow
 
 # Even wachten voor de controle: sommige programma's zetten zichzelf na een
 # verplaatsing nog ergens anders neer.
 SETTLE_SECONDS = 0.4
-JUMPED_REASON = "sprong terug naar zijn oude scherm"
-SKIPPED_TEXT = (
-    "Geen lege desktops gesloten: het is niet zeker op welke desktop je staat."
-)
+JUMPED_REASON = t("gather.reason.jumped")
+SKIPPED_TEXT = t("gather.skipped")
 
 
 @dataclass
@@ -62,7 +61,7 @@ def _move(
     try:
         return move_to_monitor(hwnd, target, monitors)
     except OSError as error:
-        return f"fout: {error}"
+        return t("gather.reason.error", error=error)
 
 
 def gather_all(
@@ -141,23 +140,27 @@ def gather_all(
 def summary_lines(result: GatherResult, screen_label: str) -> list[str]:
     """Regels voor het logboek, met de vensters die niet mee wilden en waarom."""
     lines = [
-        f"Verzameld op {screen_label}: {result.moved} verplaatst, "
-        f"{result.already} stonden er al, "
-        f"{len(result.desktop_failed) + len(result.screen_failed)} niet"
+        t(
+            "gather.log.summary",
+            screen=screen_label,
+            moved=result.moved,
+            already=result.already,
+            failed=len(result.desktop_failed) + len(result.screen_failed),
+        )
     ]
     for item in result.desktop_failed:
-        lines.append(f"FOUT: niet naar deze desktop: {item.title}")
+        lines.append(t("gather.log.not_to_desktop", title=item.title))
     for item, reason in result.screen_failed:
-        lines.append(f"FOUT: niet naar het scherm: {item.title} ({reason})")
+        lines.append(t("gather.log.not_to_screen", title=item.title, reason=reason))
     if result.close_skipped:
-        lines.append(f"FOUT: {SKIPPED_TEXT}")
+        lines.append(t("log.error", message=SKIPPED_TEXT))
     if result.removed or result.remove_failed or result.kept_desktops:
-        lines.append(f"Lege desktops gesloten: {result.removed}")
+        lines.append(t("gather.log.closed", count=result.removed))
     if result.remove_failed:
-        lines.append(f"FOUT: {result.remove_failed} desktops niet gesloten")
+        lines.append(t("gather.log.not_closed", count=result.remove_failed))
     if result.kept_desktops:
         lines.append(
-            f"{result.kept_desktops} desktops blijven open: daar staat nog een venster"
+            t("gather.log.kept", count=result.kept_desktops)
         )
     return lines
 
@@ -175,30 +178,28 @@ def explanation(result: GatherResult) -> str:
     ]
     if admin:
         lines.append(
-            "Draait als beheerder: " + ", ".join(admin) + ".\n"
-            "Windows laat een gewoon programma zo'n venster niet verplaatsen. "
-            "Sleep het zelf naar het scherm, of sluit het als je het niet meer nodig hebt."
+            t("gather.explain.admin", titles=", ".join(admin))
         )
     if jumped:
         lines.append(
-            "Sprong terug: " + ", ".join(jumped) + ".\n"
-            "Het programma zette zichzelf terug. Sleep het zelf, of klik nog eens "
-            "op Alles verzamelen."
+            t("gather.explain.jumped", titles=", ".join(jumped))
         )
     if other:
         lines.append(
-            "Windows weigerde: "
-            + ", ".join(f"{title} ({reason})" for title, reason in other)
-            + "."
+            t(
+                "gather.explain.refused",
+                titles=", ".join(f"{title} ({reason})" for title, reason in other),
+            )
         )
     if result.desktop_failed:
         lines.append(
-            "Niet naar deze desktop: "
-            + ", ".join(item.title for item in result.desktop_failed)
-            + ".\nDie bleven op hun eigen desktop, en die desktop blijft daarom open."
+            t(
+                "gather.explain.not_to_desktop",
+                titles=", ".join(item.title for item in result.desktop_failed),
+            )
         )
     if result.close_skipped:
         lines.append(SKIPPED_TEXT)
     if result.remove_failed:
-        lines.append(f"{result.remove_failed} lege desktops gingen niet dicht.")
+        lines.append(t("gather.explain.not_closed", count=result.remove_failed))
     return "\n\n".join(lines)

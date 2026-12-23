@@ -15,6 +15,8 @@ import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass
 
+from texts import t
+
 MONITOR_DEFAULTTONEAREST = 2
 MONITORINFOF_PRIMARY = 1
 SW_SHOWNORMAL = 1
@@ -31,7 +33,7 @@ Rect = tuple[int, int, int, int]
 # Uitkomst van move_to_monitor. Al het andere is de reden waarom het niet lukte.
 MOVED = "verplaatst"
 ALREADY = "al op dit scherm"
-ADMIN_REASON = "draait als beheerder"
+ADMIN_REASON = t("screen.reason.admin")
 
 # Eigen WinDLL: argtypes op ctypes.windll zouden ook in de andere modules gelden.
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -189,11 +191,14 @@ def monitor_of_window(hwnd: int) -> Monitor | None:
 def describe_monitor(number: int, monitor: Monitor, *, here: bool = False) -> str:
     """'Scherm 2 · 2560 × 1440 · hoofdscherm · hier staat de app'."""
     left, top, right, bottom = monitor.rect
-    parts = [f"Scherm {number}", f"{right - left} × {bottom - top}"]
+    parts = [
+        t("screen.number", number=number),
+        t("screen.size", width=right - left, height=bottom - top),
+    ]
     if monitor.primary:
-        parts.append("hoofdscherm")
+        parts.append(t("screen.primary"))
     if here:
-        parts.append("hier staat de app")
+        parts.append(t("screen.here"))
     return " · ".join(parts)
 
 
@@ -330,13 +335,13 @@ def move_to_monitor(hwnd: int, target: Monitor, monitors: list[Monitor]) -> str:
     verplaatsen: dat zeggen we dan ook zo.
     """
     if not user32.IsWindow(hwnd):
-        return "venster is intussen dicht"
+        return t("screen.reason.closed")
     if not self_is_elevated() and window_is_elevated(hwnd):
         return ADMIN_REASON
     placement = WINDOWPLACEMENT()
     placement.length = ctypes.sizeof(WINDOWPLACEMENT)
     if not user32.GetWindowPlacement(hwnd, ctypes.byref(placement)):
-        return f"positie niet leesbaar (Windows-fout {ctypes.get_last_error()})"
+        return t("screen.reason.position", error=ctypes.get_last_error())
 
     if same_monitor(monitor_of_window(hwnd), target):
         return ALREADY
@@ -361,13 +366,13 @@ def move_to_monitor(hwnd: int, target: Monitor, monitors: list[Monitor]) -> str:
     if not user32.SetWindowPlacement(hwnd, ctypes.byref(placement)):
         error = ctypes.get_last_error()
         if error == ERROR_ACCESS_DENIED:
-            return "Windows weigert (draait mogelijk als beheerder)"
-        return f"Windows weigert (fout {error})"
+            return t("screen.reason.denied")
+        return t("screen.reason.refused", error=error)
     if maximized:
         _ensure_maximized_on(hwnd, target, new_rect)
     if same_monitor(monitor_of_window(hwnd), target):
         return MOVED
-    return "bleef staan na verplaatsen"
+    return t("screen.reason.stayed")
 
 
 def _ensure_maximized_on(hwnd: int, target: Monitor, rect: Rect) -> None:

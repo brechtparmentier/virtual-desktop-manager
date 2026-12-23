@@ -45,7 +45,7 @@ volgende actie vers op, en het stopt mee wanneer de app stopt. De opdrachtregel
 
 Verhoog `APP_VERSION` in `virtual_desktops.py` voor elke nieuwe installer: het
 laatste cijfer voor een herstelling (`1.2.1`), het middelste voor iets nieuws
-(`1.3.0`). Het bouwscript stopt als het nummer al bij andere code hoort of niet
+(`1.4.0`). Het bouwscript stopt als het nummer al bij andere code hoort of niet
 hoger is dan een vorige versie. Na een geslaagde build onthoudt het script het
 nummer als git-tag, bv. `v1.2.0`. Die tag blijft lokaal tot je hem pusht. Een
 proefbuild met wijzigingen die nog niet gecommit zijn, gebruikt geen nummer op.

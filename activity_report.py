@@ -19,6 +19,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 
 import activity_store
+from texts import t
 
 DEFAULT_IDLE_LIMIT = 300
 SWEEP_LIMITS = (120, 300, 600, 900)
@@ -26,6 +27,7 @@ GAP_TOLERANCE = 2.5
 MIN_REPORTED_SECONDS = 30
 MIN_REPORTED_GAP = 120
 # Metingen van voor 21/12/2026 kennen het venster vooraan niet.
+# Ook in de --json-uitvoer: daarom geen vertaalbare tekst, alleen bij het tonen.
 UNKNOWN_APP = "(onbekend)"
 WINDOWS_PER_APP = 5
 KEY_SEPARATOR = "\x1f"
@@ -361,35 +363,36 @@ def app_totals(
 def render_apps(rows: list[AppTotal], per_app: int = WINDOWS_PER_APP) -> str:
     shown = [item for item in rows if item.seconds >= MIN_REPORTED_SECONDS]
     if not shown:
-        return "  (niets gemeten)"
+        return "  " + t("report.nothing")
     lines: list[str] = []
     for item in shown:
-        lines.append(f"  {item.exe:<40}  {format_duration(item.seconds):>8}")
+        name = t("report.unknown") if item.exe == UNKNOWN_APP else item.exe
+        lines.append(f"  {name:<40}  {format_duration(item.seconds):>8}")
         if item.exe == UNKNOWN_APP:
             continue
         top = [entry for entry in item.windows if entry[1] >= MIN_REPORTED_SECONDS]
         for title, value in top[:per_app]:
-            lines.append(f"      {(title or '(zonder titel)')[:36]:<36}  {format_duration(value):>8}")
+            lines.append(f"      {(title or t('report.no_title'))[:36]:<36}  {format_duration(value):>8}")
         rest = sum(value for _title, value in item.windows[len(top[:per_app]):])
         if rest >= MIN_REPORTED_SECONDS:
-            lines.append(f"      {'andere vensters':<36}  {format_duration(rest):>8}")
+            lines.append(f"      {t('report.other_windows'):<36}  {format_duration(rest):>8}")
     total = sum(item.seconds for item in rows)
-    lines.append(f"  {'totaal':<40}  {format_duration(total):>8}")
+    lines.append(f"  {t('report.total'):<40}  {format_duration(total):>8}")
     return "\n".join(lines)
 
 
 def format_duration(seconds: float) -> str:
     minutes = int(round(seconds / 60.0))
-    return f"{minutes // 60}u {minutes % 60:02d}m"
+    return t("report.duration", hours=minutes // 60, minutes=minutes % 60)
 
 
 def label(guid: str, name: str) -> str:
-    return name or f"desktop {guid[1:9]}"
+    return name or t("report.desktop", id=guid[1:9])
 
 
 def render_totals(rows: list[tuple[str, str, float]]) -> str:
     if not rows:
-        return "  (niets gemeten)"
+        return "  " + t("report.nothing")
     width = max([len(label(guid, name)) for guid, name, _value in rows] + [8])
     lines = [
         f"  {label(guid, name):<{width}}  {format_duration(value):>8}"
@@ -402,16 +405,16 @@ def render_totals(rows: list[tuple[str, str, float]]) -> str:
         value for _guid, _name, value in rows if value < MIN_REPORTED_SECONDS
     )
     if rest:
-        lines.append(f"  {'kruimels':<{width}}  {format_duration(rest):>8}")
+        lines.append(f"  {t('report.crumbs'):<{width}}  {format_duration(rest):>8}")
     total = sum(value for _guid, _name, value in rows)
-    lines.append(f"  {'totaal':<{width}}  {format_duration(total):>8}")
+    lines.append(f"  {t('report.total'):<{width}}  {format_duration(total):>8}")
     return "\n".join(lines)
 
 
 def render_sweep(table: dict[int, list[tuple[str, str, float]]]) -> str:
     limits = sorted(table)
     if not limits:
-        return "  (niets gemeten)"
+        return "  " + t("report.nothing")
     names: dict[str, str] = {}
     for limit in limits:
         for guid, name, _value in table[limit]:
@@ -436,16 +439,16 @@ def render_sweep(table: dict[int, list[tuple[str, str, float]]]) -> str:
     slot = "".join(
         f"  {format_duration(sum(lookup[limit].values())):>5}" for limit in limits
     )
-    lines.append(f"  {'totaal':<{width}}{slot}")
+    lines.append(f"  {t('report.total'):<{width}}{slot}")
     return "\n".join(lines)
 
 
 def gap_reason(gap: Gap) -> str:
     if gap.slept:
-        return "slaapstand"
+        return t("report.gap.sleep")
     if gap.restarted:
-        return "tracker lag eruit"
-    return "geen meting"
+        return t("report.gap.restarted")
+    return t("report.gap.none")
 
 
 def render_gaps(gaps: list[Gap]) -> str:
@@ -455,7 +458,7 @@ def render_gaps(gaps: list[Gap]) -> str:
         for gap in gaps
         if gap.seconds >= MIN_REPORTED_GAP
     ]
-    return "\n".join(lines) if lines else "  (geen)"
+    return "\n".join(lines) if lines else "  " + t("report.none")
 
 
 def day_range(
@@ -509,37 +512,36 @@ def as_payload(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Uren per project uit de gemeten desktopactiviteit."
+        description=t("report.cli.description")
     )
-    parser.add_argument("--since", metavar="JJJJ-MM-DD", help="eerste dag")
-    parser.add_argument("--until", metavar="JJJJ-MM-DD", help="laatste dag")
-    parser.add_argument("--days", type=int, help="de laatste N dagen tot vandaag")
+    parser.add_argument("--since", metavar=t("report.cli.date"), help=t("report.cli.since"))
+    parser.add_argument("--until", metavar=t("report.cli.date"), help=t("report.cli.until"))
+    parser.add_argument("--days", type=int, help=t("report.cli.days"))
     parser.add_argument(
         "--idle",
         type=int,
         default=DEFAULT_IDLE_LIMIT,
-        metavar="SEC",
-        help=f"stiltedrempel in seconden (standaard {DEFAULT_IDLE_LIMIT})",
+        metavar=t("report.cli.seconds"),
+        help=t("report.cli.idle", default=DEFAULT_IDLE_LIMIT),
     )
     parser.add_argument(
         "--sweep",
         action="store_true",
-        help="vergelijk meerdere stiltedrempels naast elkaar",
+        help=t("report.cli.sweep"),
     )
     parser.add_argument(
         "--apps",
         action="store_true",
-        help="tijd per app en per venster in plaats van per desktop",
+        help=t("report.cli.apps"),
     )
-    parser.add_argument("--json", action="store_true", help="machineleesbaar")
+    parser.add_argument("--json", action="store_true", help=t("report.cli.json"))
     args = parser.parse_args(argv)
 
     start, end = day_range(args.since, args.until, args.days)
     samples = load_samples(activity_store.iter_records(start, end))
     if not samples:
         print(
-            f"Geen metingen tussen {start} en {end}.\n"
-            f"Gezocht in: {activity_store.activity_dir()}",
+            t("report.no_samples", start=start, end=end, folder=activity_store.activity_dir()),
             file=sys.stderr,
         )
         return 1
@@ -554,23 +556,23 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    bereik = f"{start}" if start == end else f"{start} t/m {end}"
-    print(f"Gemeten: {bereik}  ({len(samples)} metingen)")
+    bereik = f"{start}" if start == end else t("report.range", start=start, end=end)
+    print(t("report.measured", range=bereik, count=len(samples)))
     print()
     if args.apps:
-        print(f"Tijd per app en venster (stiltedrempel {args.idle // 60} min):")
+        print(t("report.title.apps", minutes=args.idle // 60))
         print(render_apps(app_totals(samples, args.idle)))
     elif args.sweep:
-        print("Uren per project, per stiltedrempel:")
+        print(t("report.title.sweep"))
         print(render_sweep(sweep(samples)))
         print()
-        print("Welke kolom komt overeen met hoe je dag echt was?")
-        print("Die drempel geef je daarna mee met --idle.")
+        print(t("report.sweep.question"))
+        print(t("report.sweep.hint"))
     else:
-        print(f"Uren per project (stiltedrempel {args.idle // 60} min):")
+        print(t("report.title.projects", minutes=args.idle // 60))
         print(render_totals(totals(build_sessions(samples, args.idle))))
     print()
-    print("Niet gemeten:")
+    print(t("report.title.gaps"))
     print(render_gaps(find_gaps(samples)))
     return 0
 

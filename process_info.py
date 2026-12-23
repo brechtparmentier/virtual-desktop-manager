@@ -16,6 +16,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from ctypes import wintypes
 from dataclasses import dataclass, field
 
+from texts import t
+
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 TH32CS_SNAPPROCESS = 0x00000002
 INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
@@ -167,11 +169,12 @@ def memory_by_desktop(
 
 
 def format_bytes(value: int) -> str:
-    """Kort en in het Nederlands: 850 MB, 1,2 GB."""
+    """Kort, met het decimaalteken van de taal: 850 MB, 1,2 GB."""
     megabytes = value / (1024 * 1024)
     if megabytes < 1000:
-        return f"{max(megabytes, 0):.0f} MB"
-    return f"{megabytes / 1024:.1f} GB".replace(".", ",")
+        return t("size.mb", value=f"{max(megabytes, 0):.0f}")
+    value = f"{megabytes / 1024:.1f}".replace(".", t("number.decimal"))
+    return t("size.gb", value=value)
 
 
 def format_window_memory(report: MemoryReport | None, pid: int) -> str:
@@ -180,7 +183,7 @@ def format_window_memory(report: MemoryReport | None, pid: int) -> str:
         return ""
     text = format_bytes(report.per_pid[pid])
     count = report.windows_per_pid.get(pid, 1)
-    return f"{text} voor {count} vensters" if count > 1 else text
+    return t("memory.shared_process", size=text, count=count) if count > 1 else text
 
 
 def format_shared(report: MemoryReport, names: Mapping[str, str]) -> str:
@@ -191,7 +194,7 @@ def format_shared(report: MemoryReport, names: Mapping[str, str]) -> str:
     for group in report.shared:
         where = ", ".join(names.get(guid, "?") for guid in group.desktops)
         parts.append(f"{group.name} {format_bytes(group.bytes)} ({where})")
-    return "Gedeeld: " + " · ".join(parts)
+    return t("memory.shared", programs=" · ".join(parts))
 
 
 def program_name(exe: str, description: str = "") -> str:

@@ -27,6 +27,7 @@ from pathlib import Path
 
 import activity_store
 from process_info import program_name
+from texts import t
 
 THRESHOLD = 85.0
 COOLDOWN = timedelta(minutes=30)
@@ -56,6 +57,10 @@ KEEP = "laat staan"
 PARK = "parkeren"
 CLOSE = "sluiten"
 IGNORED = "genegeerd"
+# KEEP, PARK, CLOSE, IGNORED en NAMELESS staan zo in het log, dat
+# ook een ander programma kan lezen. Ze blijven in elke taal gelijk; de GUI toont er
+# een eigen tekst voor.
+NAMELESS = "Desktop zonder naam"
 
 
 # ---------------------------------------------------------------- zuiver deel
@@ -103,6 +108,12 @@ class Candidate:
     hwnds: tuple[int, ...] = ()
     # Per venster uit hwnds het proces, in dezelfde volgorde.
     owners: tuple[int, ...] = ()
+    # De naam voor in het log, als die niet gelijk is aan wat je ziet.
+    log_label: str = ""
+
+    @property
+    def log_name(self) -> str:
+        return self.exe or self.log_label or self.label
 
     @property
     def action(self) -> str:
@@ -127,7 +138,7 @@ class Survey:
     def claude_line(self) -> str:
         if self.claude_sessions <= CLAUDE_SESSION_LIMIT:
             return ""
-        return f"{self.claude_sessions} Claude-sessies open: archiveer er een paar"
+        return t("question.claude", count=self.claude_sessions)
 
     @property
     def worth_asking(self) -> bool:
@@ -235,7 +246,8 @@ def pick_candidates(
         found.append(
             Candidate(
                 kind="desktop",
-                label=desktop.name or "Desktop zonder naam",
+                label=desktop.name or t("question.nameless"),
+                log_label=desktop.name or NAMELESS,
                 bytes=desktop.bytes,
                 last_seen=visited,
                 guid=guid,
@@ -345,7 +357,7 @@ def question_record(survey: Survey) -> dict:
         "kandidaten": [
             {
                 "soort": item.kind,
-                "app": item.exe or item.label,
+                "app": item.log_name,
                 "gb": gigabytes(item.bytes),
                 "laatst_vooraan": item.last_seen.isoformat(timespec="seconds")
                 if item.last_seen
@@ -360,7 +372,7 @@ def answer_record(moment: datetime, candidate: Candidate, choice: str) -> dict:
     return {
         "t": moment.isoformat(timespec="seconds"),
         "soort": "antwoord",
-        "app": candidate.exe or candidate.label,
+        "app": candidate.log_name,
         "desktop": candidate.guid or None,
         "gb": gigabytes(candidate.bytes),
         "keuze": choice,
@@ -371,7 +383,7 @@ def result_record(moment: datetime, candidate: Candidate, still_open: int) -> di
     return {
         "t": moment.isoformat(timespec="seconds"),
         "soort": "resultaat",
-        "app": candidate.exe or candidate.label,
+        "app": candidate.log_name,
         "gesloten": len(candidate.hwnds) - still_open,
         "nog_open": still_open,
     }
